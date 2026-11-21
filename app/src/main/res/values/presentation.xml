@@ -42,7 +42,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_system">Follow system</string>
-    <string name="appearance_hint">Calm, warm surfaces. The theme updates immediately and stays on this device.</string>
+    <string name="appearance_hint">Choose a theme. Your selection is saved on this device.</string>
     <string name="language">Language</string>
     <string name="language_hint">This choice applies only to TamaqAI. Your meal names are not translated.</string>
     <string name="language_ru">Русский</string>

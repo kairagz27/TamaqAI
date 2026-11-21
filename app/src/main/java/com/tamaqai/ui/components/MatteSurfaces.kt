@@ -32,6 +32,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -125,11 +126,22 @@ enum class WellnessGlassMaterial { Card, Navigation, Panel, Field }
 }
 
 @Composable fun Modifier.matteSurface(emphasized: Boolean = false, shape: Shape = RoundedCornerShape(WellnessSpace.card)): Modifier {
-    return shadow(if (emphasized) WellnessGlass.shadow else 2.dp, shape,
+    val edge = if (emphasized) GlassEdge else BorderSoft
+    val highlight = SelectedSurface
+    // A quiet specular edge distinguishes the featured panel. The wash is drawn
+    // behind its contents; labels and numbers stay sharp.
+    val finish = if (emphasized) Modifier.drawWithCache {
+        val wash = Brush.linearGradient(
+            listOf(highlight.copy(alpha = .50f), Color.Transparent),
+            start = Offset(size.width, 0f), end = Offset(size.width * .30f, size.height),
+        )
+        onDrawBehind { drawRect(wash) }
+    } else Modifier
+    return shadow(if (emphasized) WellnessGlass.shadow else 1.dp, shape,
         ambientColor = ShadowColor.copy(alpha = WellnessGlass.shadowOpacity),
         spotColor = ShadowColor.copy(alpha = WellnessGlass.shadowOpacity))
         .clip(shape).glassBackdrop(material = WellnessGlassMaterial.Card)
-        .border(.5.dp, GlassEdge.copy(alpha=.48f), shape)
+        .then(finish).border(.7.dp, edge, shape)
 }
 
 @OptIn(ExperimentalHazeApi::class)
@@ -144,7 +156,7 @@ enum class WellnessGlassMaterial { Card, Navigation, Panel, Field }
     val wantsOverlay = (dialog || LocalWellnessOverlay.current) && material in listOf(WellnessGlassMaterial.Panel, WellnessGlassMaterial.Navigation)
     val topModal = LocalWellnessModalStack.current?.lastOrNull()
     val localModal = LocalWellnessModalToken.current
-    // Covered windows keep their warm page blur, but stop observing forced
+    // Covered windows keep their page blur, but stop observing forced
     // content invalidations from the top modal. Otherwise their redraw would
     // trigger HazeDialog's parent pre-draw listener again, forming a loop.
     val overlay = wantsOverlay && (topModal == null || topModal === localModal)
@@ -377,7 +389,7 @@ data class WellnessFeedback(val message: String, val error: Boolean = false)
     val linen = SecondarySurface
     val edge = BorderSoft
     val glaze = GlassEdge
-    val caramel = Caramel
+    val accent = AccentBrown
     val leaf = CarbColor
     Canvas(modifier.clearAndSetSemantics {}) {
         val w = size.width
@@ -394,22 +406,22 @@ data class WellnessFeedback(val message: String, val error: Boolean = false)
         drawCircle(ceramic, r, center)
         drawCircle(glaze, r - 2.dp.toPx(), center, style = Stroke(2.dp.toPx()))
         drawCircle(edge, r * .72f, center, style = Stroke(1.dp.toPx()))
-        drawCircle(caramel.copy(alpha = .12f), r * .67f, center)
+        drawCircle(accent.copy(alpha = .12f), r * .67f, center)
         if (scene == CeramicScene.Welcome) {
             drawOval(leaf, center - Offset(r * .25f, r * .30f), Size(r * .70f, r * .48f))
             drawOval(leaf.copy(alpha = .65f), center - Offset(r * .48f, r * .05f), Size(r * .65f, r * .45f))
             repeat(5) { i ->
                 val x = center.x + (i % 3 - 1) * r * .30f
                 val y = center.y + r * .12f + (i / 3) * r * .27f
-                drawCircle(caramel, r * .13f, Offset(x, y))
+                drawCircle(accent, r * .13f, Offset(x, y))
                 drawCircle(glaze.copy(alpha = .45f), r * .04f, Offset(x - r * .03f, y - r * .04f))
             }
         } else {
             // Empty plate: no invented meal or nutrition.
-            drawArc(caramel.copy(alpha = .6f), 25f, 70f, false,
+            drawArc(accent.copy(alpha = .6f), 25f, 70f, false,
                 center - Offset(r * .44f, r * .44f), Size(r * .88f, r * .88f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
         }
-        if (scene == CeramicScene.Plan) drawRoundRect(caramel, Offset(w * .85f, h * .25f),
+        if (scene == CeramicScene.Plan) drawRoundRect(accent, Offset(w * .85f, h * .25f),
             Size(5.dp.toPx(), h * .5f), androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
     }
 }

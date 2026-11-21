@@ -4,10 +4,11 @@ import re
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-paths = [ROOT / name for name in ('README.md', 'README.ru.md', 'SECURITY.md',
+paths = [ROOT / name for name in ('README.md', 'README.en.md', 'README.ru.md', 'SECURITY.md',
     'CONTRIBUTING.md', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md')]
 paths += [ROOT / 'docs' / name for name in ('README.md', 'ARCHITECTURE.md',
     'DEVELOPMENT.md', 'DATA_SOURCES.md', 'ROADMAP.md', 'DEMO.md')]
+paths.append(ROOT / 'docs/screenshots/studio/README.md')
 paths += list((ROOT / 'docs').glob('PUBLICATION_*.md'))
 paths += list((ROOT / 'docs/adr').glob('*.md'))
 checked = 0

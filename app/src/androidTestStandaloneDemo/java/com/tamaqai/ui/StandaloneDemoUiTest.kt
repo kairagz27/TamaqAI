@@ -103,15 +103,20 @@ class StandaloneDemoUiTest {
         compose.runOnUiThread { assertTrue(action()); action() }
         compose.waitForIdle()
     }
-    private fun shot(name: String) {
+    private fun shot(name: String, maxWidth: Int = 540) {
         phase = name
         compose.waitForIdle()
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         compose.waitUntil(5_000) { automation.rootInActiveWindow?.packageName?.toString() == BuildConfig.APPLICATION_ID }
         check(automation.rootInActiveWindow?.packageName?.toString() == BuildConfig.APPLICATION_ID) { "Demo is obscured; capture rejected" }
+        // takeScreenshot reads the last SurfaceFlinger frame. Compose can already expose the
+        // new semantics while the previous route is still being presented by the compositor.
+        android.os.SystemClock.sleep(550)
+        automation.waitForIdle(100, 2_000)
         val original = requireNotNull(automation.takeScreenshot())
-        val height = (original.height * (540.0 / original.width)).toInt()
-        val image = Bitmap.createScaledBitmap(original, 540, height, true)
+        val width = minOf(maxWidth, original.width)
+        val height = (original.height * (width.toDouble() / original.width)).toInt()
+        val image = Bitmap.createScaledBitmap(original, width, height, true)
         File(directory, "$name.png").outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
         if (image !== original) image.recycle()
         original.recycle()
@@ -347,6 +352,99 @@ class StandaloneDemoUiTest {
             .put("original_visual_baseline_restored", true))
     }
 
+
+    /** Exercise the published dashboard journey on an isolated emulator with synthetic records. */
+    @Test fun studioDashboardDiaryJourney() = guarded {
+        check(android.os.Build.HARDWARE in setOf("ranchu", "goldfish"))
+        guardAndReset()
+        clickTag("standalone-start"); awaitHome()
+        menu(); clickTag("drawer-language"); clickTag("drawer-language-ru")
+        compose.waitUntil(10_000) { compose.activity.resources.configuration.locales[0].language == "ru" }
+        if (compose.onAllNodesWithTag("root-screen-home").fetchSemanticsNodes().isEmpty()) back()
+        awaitHome()
+        menu(); clickTag("drawer-appearance"); clickTag("drawer-theme-Dark"); back(); awaitHome(); top()
+        if (video) {
+            File(directory, "phase").writeText("ready")
+            val signal = File(directory, "go")
+            compose.waitUntil(20_000) { signal.exists() }
+            check(signal.delete())
+        }
+        shot("home-dark")
+        clickTag("scan-food"); clickTag("standalone-sample-salad")
+        find(hasText(text(R.string.review_title))).assertIsDisplayed()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithContentDescription(text(R.string.photo)).fetchSemanticsNodes().isNotEmpty()
+        }
+        shot("editor-dark")
+        val half = text(R.string.portion_half)
+        val portion = find(hasContentDescription(text(R.string.eaten_portion) + ": " + half))
+        portion.apricotClick()
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        compose.onAllNodes(hasText(half) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+            useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action ->
+                assertTrue(action(layouts))
+            }
+        assertTrue(layouts.isNotEmpty())
+        assertEquals(1, layouts.first().lineCount)
+        find(hasTestTag("whole-portion-options")).performScrollTo()
+        shot("portion-dark")
+        val before = confirmed().size
+        doubleConfirm(R.string.save_meal); awaitHome()
+        compose.waitUntil(10_000) { confirmed().size == before + 1 }
+        click(R.string.history); shot("history-dark")
+        field(R.string.history_search, "xxx-studio-no-match")
+        hideKeyboard()
+        find(hasText(text(R.string.history_empty_title))).assertIsDisplayed()
+        find(hasContentDescription(text(R.string.history_clear_search))).apricotClick()
+        find(hasContentDescription(text(R.string.next_month))).assertIsDisplayed()
+        click(R.string.progress)
+        find(hasTestTag("weight-chart")).performScrollTo()
+        compose.waitForIdle()
+        compose.onNodeWithTag("root-screen-progress").assertIsDisplayed()
+        shot("progress-dark")
+        click(R.string.profile); shot("profile-dark")
+        click(R.string.today); menu(); shot("drawer-dark")
+        clickTag("drawer-appearance"); clickTag("drawer-theme-Light")
+        back(); awaitHome(); top(); shot("home-light")
+        assertEquals(before + 1, confirmed().size)
+        evidence("studio-journey", JSONObject().put("double_confirm_one_meal", true)
+            .put("whole_diary_search_clear", true).put("russian_half_label_lines", layouts.first().lineCount))
+        if (video) {
+            File(directory, "phase").writeText("video-complete")
+            Thread.sleep(2_000)
+        }
+    }
+
+    @Test fun expandedDashboardNavigation() {
+        org.junit.Assume.assumeTrue(compose.activity.resources.configuration.screenWidthDp >= 840)
+        check(android.os.Build.HARDWARE in setOf("ranchu", "goldfish"))
+        guarded {
+            guardAndReset()
+            val today = LocalDate.now(container.clock).toString()
+            runBlocking {
+                // The wide screenshot illustrates how the line follows irregular recorded dates.
+                // These measurements exist only in this guarded demo-emulator fixture.
+                container.dailyRepository.clearWeights()
+                listOf(28L to 73.2, 24L to 72.8, 18L to 73.1, 15L to 72.9, 9L to 72.5, 4L to 72.8, 0L to 72.4)
+                    .forEachIndexed { index, (ago, kg) ->
+                        container.dailyRepository.saveWeight(WeightEntry("studio-measurement-$index", LocalDate.parse(today).minusDays(ago), kg))
+                    }
+                val plan = container.planningRepository
+                plan.initialize()
+                plan.addRecipe(today, MealSlot.Breakfast, "demo-oats-milk-banana", 1.0)
+                plan.addRecipe(today, MealSlot.Lunch, "demo-chicken-rice", 1.0)
+            }
+            compose.runOnUiThread { app.preferences.setTheme(ThemeMode.Dark) }
+            clickTag("standalone-start"); awaitHome()
+            compose.onNodeWithTag("studio-rail").assertIsDisplayed()
+            clickTag("rail-history")
+            find(hasContentDescription(text(R.string.next_month))).assertIsDisplayed()
+            clickTag("rail-home"); awaitHome()
+            compose.onNodeWithTag("calorie-value", useUnmergedTree = true).assertIsDisplayed()
+            shot("dashboard-wide", maxWidth = 1560)
+            assertEquals(6, confirmed().size)
+        }
+    }
 
     /** Current approved UI; the bundled sample is explicitly a prepared local example. */
     @Test fun portfolioCurrentDesignVideo() {

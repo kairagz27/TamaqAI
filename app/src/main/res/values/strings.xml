@@ -136,6 +136,7 @@
     <string name="weight_delete_title">Delete measurement?</string>
     <string name="weight_delete_body">This measurement will leave the log and chart.</string>
     <string name="weight_empty_title">First measurement</string>
+    <string name="chart_period_empty">No weight measurements in this period.</string>
     <string name="weight_empty_body">Add your weight in kilograms. A chart of your measurements will appear here.</string>
     <string name="days_7">7 days</string>
     <string name="days_30">30 days</string>

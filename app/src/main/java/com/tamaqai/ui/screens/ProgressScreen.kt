@@ -8,12 +8,21 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -42,7 +51,6 @@ import com.tamaqai.ui.components.*
 import com.tamaqai.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
 fun decimal(value: Double, precision: Int = 1) = java.text.NumberFormat.getNumberInstance(com.tamaqai.ui.appLocale()).apply { maximumFractionDigits = precision }.format(value)
@@ -64,35 +72,41 @@ fun decimal(value: Double, precision: Int = 1) = java.text.NumberFormat.getNumbe
         val date = DiaryTotals.dateOf(it)
         !date.isBefore(start) && !date.isAfter(end)
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start=20.dp, top=20.dp, end=20.dp, bottom=bottomSpace), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Text(stringResource(R.string.progress), style = MaterialTheme.typography.headlineLarge) }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.period_scroll_hint), color=TextSecondary, style=MaterialTheme.typography.bodySmall)
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(7 to R.string.days_7, 30 to R.string.days_30, 90 to R.string.days_90, 0 to R.string.period_all).forEach { (length, label) ->
-                    FilterChip(selected = period == length, onClick = { period = length }, label = { Text(stringResource(label)) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                        colors = wellnessChipColors(),
-                        border = FilterChipDefaults.filterChipBorder(true, period == length, borderColor = ControlOutline, selectedBorderColor = AccentBrown))
-                }
-            }
-            }
-        }
+    val latest = state.weights.lastOrNull { !it.date.isAfter(end) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start=16.dp, top=16.dp, end=16.dp, bottom=bottomSpace),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Text(stringResource(R.string.progress), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge) }
+        item { PeriodPicker(period) { period = it } }
         if (state.loading) item { WellnessLoadingIndicator() }
         item {
-            TamaqCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.weight_title), style = MaterialTheme.typography.titleLarge)
-                state.weights.lastOrNull { !it.date.isAfter(end) }?.let {
-                    Text(stringResource(R.string.weight_value, decimal(it.kilograms)), style = MaterialTheme.typography.displaySmall)
-                    Text(dateLabel(it.date), color = TextSecondary)
+            WellnessCard(Modifier.fillMaxWidth(), contentPadding = 16.dp, contentSpacing = 9.dp) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(stringResource(R.string.weight_title), style = MaterialTheme.typography.labelLarge, color = TextSecondary)
+                        latest?.let {
+                            Text(stringResource(R.string.weight_value, decimal(it.kilograms)),
+                                style = MaterialTheme.typography.displaySmall.copy(fontFamily = BodyFont), color = TextPrimary)
+                            Text(dateLabel(it.date), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        }
+                    }
+                    FilledTonalIconButton(onClick = { add = true }, enabled = !state.loading && !state.busy,
+                        modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Outlined.Add, stringResource(R.string.add_weight))
+                    }
                 }
-                PrimaryButton(stringResource(R.string.add_weight), { add = true }, enabled = !state.loading && !state.busy)
             }
         }
-        if (weights.isEmpty()) item { EmptyState(stringResource(R.string.weight_empty_title), stringResource(R.string.weight_empty_body)) }
-        else item {
-            TamaqCard(Modifier.fillMaxWidth()) {
+        if (weights.isEmpty() && !state.loading) item {
+            if (latest == null) EmptyState(stringResource(R.string.weight_empty_title),
+                stringResource(R.string.weight_empty_body), scene = CeramicScene.History)
+            else WellnessCard(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.weight_chart), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.chart_period_empty), color = TextSecondary)
+            }
+        }
+        if (weights.isNotEmpty()) item {
+            WellnessCard(Modifier.fillMaxWidth(), contentPadding = 16.dp, contentSpacing = 8.dp) {
                 Text(stringResource(R.string.weight_chart), style = MaterialTheme.typography.titleLarge)
                 DataChart(weights.map { it.date.toEpochDay() to it.kilograms }, start, end, false)
                 if (weights.size == 1) Text(stringResource(R.string.single_weight_hint), color=TextSecondary, style=MaterialTheme.typography.bodySmall)
@@ -143,70 +157,122 @@ fun decimal(value: Double, precision: Int = 1) = java.text.NumberFormat.getNumbe
         { delete = null }, { vm.deleteWeight(entry.id); delete = null }) }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun PeriodPicker(period: Int, select: (Int) -> Unit) {
+    FlowRow(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        listOf(7 to R.string.days_7, 30 to R.string.days_30, 90 to R.string.days_90, 0 to R.string.period_all).forEach { (days, label) ->
+            val active = period == days
+            Box(Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).clip(CircleShape)
+                .selectable(selected = active, role = Role.RadioButton, onClick = { select(days) }),
+                contentAlignment = Alignment.Center) {
+                Text(stringResource(label), Modifier.background(if (active) SelectedSurface else CardSurface, CircleShape)
+                    .border(.75.dp, if (active) AccentBrown else ControlOutline, CircleShape)
+                    .padding(horizontal = 11.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium, color = if (active) AccentBrown else TextSecondary)
+            }
+        }
+    }
+}
+
 // Custom test semantics are not announced by accessibility services.
 internal val ChartReveal = SemanticsPropertyKey<Float>("ChartReveal")
 
 @Composable internal fun DataChart(points: List<Pair<Long, Double>>, start: LocalDate, end: LocalDate, bars: Boolean,
-    animationContext: CoroutineContext = EmptyCoroutineContext) {
+    animationContext: CoroutineContext = EmptyCoroutineContext, axisHeight: androidx.compose.ui.unit.Dp = 152.dp) {
     val observations = remember(points, start, end) { WeightCurve.points(points, start.toEpochDay(), end.toEpochDay()) }
     if (observations.isEmpty()) return
-    val curve = remember(observations) { WeightCurve.segments(observations) }
+    val curve = remember(observations, bars) { if (bars) emptyList() else WeightCurve.segments(observations) }
     val reveal = remember(observations, start, end, bars) { Animatable(if (bars) 1f else 0f) }
     LaunchedEffect(reveal) {
         // Standard Compose animation observes the system animator-duration scale, including zero.
         if (!bars) withContext(animationContext) { reveal.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
     }
     val min = if (bars) 0.0 else observations.minOf { it.value } - 1
-    val max = observations.maxOf { it.value }.coerceAtLeast(min + 1)
+    val peak = observations.maxOf { it.value }
+    // An even upper bound keeps all three calorie ticks distinct and integral, including a 0–1 kcal day.
+    val max = if (bars) 2.0 * kotlin.math.ceil(peak / 2.0).coerceAtLeast(1.0) else peak.coerceAtLeast(min + 1)
+    val levels = listOf(max, (min + max) / 2, min)
     val description = stringResource(R.string.chart_range, decimal(min), decimal(max))
-    Text(description, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-    Column(Modifier.width(54.dp).height(170.dp).padding(vertical=4.dp),verticalArrangement=Arrangement.SpaceBetween) {
-        listOf(max,(min+max)/2,min).forEach { value -> Text(if(bars) value.roundToInt().toString() else decimal(value),style=MaterialTheme.typography.labelSmall,color=TextSecondary) }
-    }
-    val grid=BorderSoft
-    val plot=AccentBrown
-    Canvas(Modifier.weight(1f).height(170.dp).testTag(if (bars) "calories-chart" else "weight-chart").semantics { contentDescription = description; this[ChartReveal] = reveal.value }) {
-        val pad = 10.dp.toPx()
-        val plotHeight = size.height - 2 * pad
-        fun x(day: Double) = pad + ((day - start.toEpochDay()) /
-            (end.toEpochDay() - start.toEpochDay()).coerceAtLeast(1) * (size.width - 2 * pad)).toFloat()
-        fun y(value: Double) = size.height - pad - ((value - min) / (max - min)).toFloat() * plotHeight
-        repeat(4) { i ->
-            val level = pad + i * plotHeight / 3
-            drawLine(grid, Offset(pad, level), Offset(size.width - pad, level), .7.dp.toPx())
-        }
-        if (bars) observations.forEach { entry ->
-            drawLine(plot, Offset(x(entry.day.toDouble()), size.height - pad), Offset(x(entry.day.toDouble()), y(entry.value)),
-                (size.width / 45).coerceIn(3.dp.toPx(), 12.dp.toPx()))
-        } else {
-            val path = Path().apply {
-                moveTo(x(observations.first().day.toDouble()), y(observations.first().value))
-                curve.forEach { segment ->
-                    val third = (segment.to.day - segment.from.day) / 3.0
-                    cubicTo(x(segment.from.day + third), y(segment.firstControlValue),
-                        x(segment.to.day - third), y(segment.secondControlValue),
-                        x(segment.to.day.toDouble()), y(segment.to.value))
-                }
-            }
-            val firstX = x(observations.first().day.toDouble())
-            val lastX = x(observations.last().day.toDouble())
-            val right = firstX + (lastX - firstX) * reveal.value
-            if (curve.isNotEmpty()) clipRect(right = right + if (reveal.value == 1f) 4.dp.toPx() else 0f) {
-                drawPath(path, plot, style = Stroke(2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            }
-            observations.forEach { entry ->
-                val position = Offset(x(entry.day.toDouble()), y(entry.value))
-                if (position.x <= right) drawCircle(plot, 3.5.dp.toPx(), position,
-                    alpha = if (observations.size == 1) reveal.value else 1f)
+    val axisInset = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() / 2 }
+    val grid = BorderSoft
+    val plot = AccentBrown
+    val halo = SelectedSurface
+    val card = CardSurface
+    val firstDay = start.toEpochDay()
+    val daySpan = end.toEpochDay() - firstDay
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.width(IntrinsicSize.Max).height(axisHeight), verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.End) {
+            levels.forEach { value ->
+                Text(decimal(value, if (bars) 0 else 1),
+                    style = MaterialTheme.typography.labelSmall, color = TextSecondary)
             }
         }
-    }
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        val formatter = DateTimeFormatter.ofPattern(if (start.year != end.year) "dd.MM.yy" else "dd.MM")
-        Text(start.format(formatter), style = MaterialTheme.typography.labelSmall)
-        Text(end.format(formatter), style = MaterialTheme.typography.labelSmall)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Spacer(Modifier.fillMaxWidth().height(axisHeight).testTag(if (bars) "calories-chart" else "weight-chart")
+                .semantics { contentDescription = description; this[ChartReveal] = reveal.value }
+                .drawWithCache {
+                    val pad = 8.dp.toPx()
+                    val top = axisInset.toPx()
+                    val baseline = size.height - top
+                    val width = (size.width - 2 * pad).coerceAtLeast(0f)
+                    fun x(day: Double) = if (daySpan == 0L) size.width / 2
+                        else pad + ((day - firstDay) / daySpan * width).toFloat()
+                    fun y(value: Double) = baseline - ((value - min) / (max - min)).toFloat() * (baseline - top)
+                    val positions = observations.map { Offset(x(it.day.toDouble()), y(it.value)) }
+                    val first = positions.first()
+                    val last = positions.last()
+                    val gridY = levels.map(::y)
+                    val stroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    val barWidth = (width / (daySpan + 1) * .68f).coerceIn(1f, 12.dp.toPx())
+                    val outline = Path().apply {
+                        moveTo(first.x, first.y)
+                        curve.forEach { segment ->
+                            val third = (segment.to.day - segment.from.day) / 3.0
+                            cubicTo(x(segment.from.day + third), y(segment.firstControlValue),
+                                x(segment.to.day - third), y(segment.secondControlValue),
+                                x(segment.to.day.toDouble()), y(segment.to.value))
+                        }
+                    }
+                    val underCurve = Path().apply {
+                        addPath(outline)
+                        lineTo(last.x, baseline)
+                        lineTo(first.x, baseline)
+                        close()
+                    }
+                    val fill = Brush.verticalGradient(listOf(plot.copy(alpha = .28f), Color.Transparent), top, baseline)
+                    val dashed = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))
+                    onDrawBehind {
+                        gridY.forEach { level -> drawLine(grid, Offset(pad, level), Offset(size.width - pad, level), .75.dp.toPx()) }
+                        if (bars) {
+                            positions.forEach { point -> drawLine(plot, Offset(point.x, baseline), point, barWidth) }
+                        } else {
+                            val fraction = reveal.value
+                            val right = first.x + (last.x - first.x) * fraction
+                            if (curve.isNotEmpty()) clipRect(right = right + if (fraction == 1f) 2.dp.toPx() else 0f) {
+                                drawPath(underCurve, fill)
+                                drawPath(outline, plot, style = stroke)
+                            }
+                            positions.forEach { point ->
+                                if (point.x <= right) drawCircle(plot, 2.5.dp.toPx(), point,
+                                    alpha = if (positions.size == 1) fraction else 1f)
+                            }
+                            if (fraction == 1f) {
+                                drawLine(grid, Offset(last.x, last.y), Offset(last.x, baseline), .75.dp.toPx(), pathEffect = dashed)
+                                drawCircle(halo, 6.dp.toPx(), last)
+                                drawCircle(plot, 3.6.dp.toPx(), last)
+                                drawCircle(card, 1.4.dp.toPx(), last)
+                            }
+                        }
+                    }
+                })
+            val formatter = DateTimeFormatter.ofPattern(if (start.year != end.year) "dd.MM.yy" else "dd.MM")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (daySpan == 0L) Arrangement.Center else Arrangement.SpaceBetween) {
+                Text(start.format(formatter), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                if (daySpan > 0) Text(end.format(formatter), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+            }
+        }
     }
 }
 

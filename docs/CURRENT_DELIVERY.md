@@ -1,6 +1,8 @@
-# Current local portfolio delivery
+# Portfolio delivery on 9 November 2026
 
 Date: 2026-11-09. This is local source and verification work, not a newly published release.
+
+This report records the warm-theme build from that date. For the latest interface, open the [application gallery](screenshots/studio/README.md) or the [project overview](../README.md).
 
 ## Approved application
 

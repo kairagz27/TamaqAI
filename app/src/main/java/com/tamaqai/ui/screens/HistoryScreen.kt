@@ -1,8 +1,9 @@
 package com.tamaqai.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -24,7 +25,7 @@ import com.tamaqai.ui.components.*
 import com.tamaqai.ui.theme.*
 import java.time.*
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import androidx.compose.ui.platform.testTag
 
 @Composable fun HistoryScreen(vm: DailyViewModel, photos: PhotoStore, onEdit: (String)->Unit,
     onDay: (LocalDate)->Unit, bottomSpace: Dp = 20.dp) {
@@ -35,6 +36,7 @@ import java.util.Locale
     var repeat by remember { mutableStateOf<Meal?>(null) }
     val month = YearMonth.parse(monthText)
     val day = dayText?.let(LocalDate::parse)
+    val today = LocalDate.now()
     fun date(meal: Meal) = Instant.ofEpochMilli(meal.timestamp).atZone(meal.zoneId?.let(ZoneId::of) ?: ZoneId.systemDefault()).toLocalDate()
     val confirmed = state.meals.filter { it.status == MealStatus.Confirmed }
     val counts = confirmed.groupingBy(::date).eachCount()
@@ -52,7 +54,16 @@ import java.util.Locale
     LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding=PaddingValues(12.dp,20.dp,12.dp,bottomSpace),
         verticalArrangement=Arrangement.spacedBy(16.dp)) {
         item { Text(stringResource(R.string.history),Modifier.padding(horizontal=8.dp), style=MaterialTheme.typography.headlineLarge) }
-        item { WellnessCard(Modifier.fillMaxWidth(),contentPadding=0.dp,contentSpacing=0.dp) {
+        item(key = "search") {
+            WellnessTextField(query, { query = it }, label = { Text(stringResource(R.string.history_search)) },
+                singleLine = true, leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                trailingIcon = if (query.isNotEmpty()) ({
+                    IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Outlined.Close, stringResource(R.string.history_clear_search))
+                    }
+                }) else null, modifier = Modifier.fillMaxWidth().testTag("history-query"), colors = wellnessFieldColors())
+        }
+        if (query.isBlank()) item(key = "calendar") { WellnessCard(Modifier.fillMaxWidth(),contentPadding=0.dp,contentSpacing=0.dp) {
             Row(Modifier.padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
                 IconButton({monthText=month.minusMonths(1).toString();dayText=null}) {Icon(Icons.Outlined.ChevronLeft,stringResource(R.string.previous_month))}
                 Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",com.tamaqai.ui.appLocale())), Modifier.weight(1f), style=MaterialTheme.typography.titleMedium)
@@ -69,7 +80,9 @@ import java.util.Locale
                             val value=month.atDay(number); val count=counts[value] ?: 0
                             val description=stringResource(R.string.history_day_accessibility,dateLabel(value),count)
                             Surface(onClick={dayText=value.toString()},Modifier.weight(1f).heightIn(min=52.dp).semantics {contentDescription=description;selected=day==value},
-                                shape=RoundedCornerShape(14.dp),color=if(day==value) SelectedSurface else androidx.compose.ui.graphics.Color.Transparent) {
+                                shape=RoundedCornerShape(12.dp),
+                                border=if (value == today) BorderStroke(1.dp, ControlOutline) else null,
+                                color=if(day==value) SelectedSurface else androidx.compose.ui.graphics.Color.Transparent) {
                                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                                     Text(number.toString(),color=if(day==value) AccentBrown else TextPrimary,style=MaterialTheme.typography.bodyMedium)
                                     if(count>0) Text(count.toString(),color=AccentBrown,style=MaterialTheme.typography.labelSmall)
@@ -86,8 +99,6 @@ import java.util.Locale
             }
             Spacer(Modifier.height(12.dp))
         } }
-        item { WellnessTextField(query,{query=it},label={Text(stringResource(R.string.history_search))},singleLine=true,
-            leadingIcon={Icon(Icons.Outlined.Search,null)},modifier=Modifier.fillMaxWidth(), colors = wellnessFieldColors()) }
         if (incompleteCount > 0) item { IncompleteNutritionNotice(incompleteCount) }
         if(state.loading) item { WellnessLoadingIndicator() }
         state.error?.let { error -> item {
@@ -95,9 +106,12 @@ import java.util.Locale
             WellnessTextButton(vm::retry) { Text(stringResource(R.string.retry)) }
         } }
         if(!state.loading && state.error == null && filtered.isEmpty()) item { EmptyState(stringResource(R.string.history_empty_title),stringResource(R.string.history_empty_body),scene=CeramicScene.History) }
-        items(filtered,key=Meal::uid) { meal ->
+        itemsIndexed(filtered, key = { _, meal -> meal.uid }) { index, meal ->
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text(dateLabel(date(meal)),color=TextSecondary,style=MaterialTheme.typography.labelMedium)
+                if (index == 0 || date(filtered[index - 1]) != date(meal)) {
+                    Text(dateLabel(date(meal)), Modifier.semantics { heading() }, color=TextSecondary,
+                        style=MaterialTheme.typography.labelMedium)
+                }
                 MealCard(meal,photos,{onEdit(meal.uid)},onRepeat={repeat=meal})
             }
         }

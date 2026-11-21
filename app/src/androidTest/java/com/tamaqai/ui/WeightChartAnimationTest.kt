@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import com.tamaqai.ui.screens.ChartReveal
 import com.tamaqai.ui.screens.DataChart
 import com.tamaqai.ui.theme.TamaqTheme
@@ -20,6 +21,14 @@ class WeightChartAnimationTest {
     private val points = listOf(start.toEpochDay() to 80.0,
         start.plusDays(9).toEpochDay() to 78.5, start.plusDays(29).toEpochDay() to 77.0)
     private fun reveal() = rule.onNodeWithTag("weight-chart").fetchSemanticsNode().config[ChartReveal]
+
+    @Test fun oneCalorieDayHasDistinctWholeNumberTicksAndOneDate() {
+        rule.setContent { TamaqTheme(darkTheme = false) {
+            Column { DataChart(listOf(start.toEpochDay() to 1.0), start, start, bars = true) }
+        } }
+        listOf("0", "1", "2", "01.01").forEach { label -> rule.onNodeWithText(label).assertExists() }
+        rule.onNodeWithTag("calories-chart").assertExists()
+    }
 
     @Test fun manualClockRevealsPartialThenCompleteCurve() {
         rule.mainClock.autoAdvance = false

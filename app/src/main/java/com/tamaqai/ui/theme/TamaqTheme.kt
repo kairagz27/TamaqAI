@@ -39,64 +39,52 @@ data class WellnessPalette(
     val ChartTrack:Color,
     val ShadowColor:Color,
     val GlassEdge:Color,
-    val Caramel:Color,
-    val Apricot:Color,
-    // Legacy API name retained for existing callers; this is warm sand, never green.
-    val Pistachio:Color,
-    val ProteinPastel:Color
 )
-// Warm wellness colors restored from 838820e / 080b252; no dynamic color input.
+// The fixed plum and graphite roles are shared by all build variants and locales.
+// AccentBrown retains its existing call-site name for the primary action color.
 val LightPalette=WellnessPalette(
-    PageBackground=Color(0xFFF7F2EA),
-    CardSurface=Color(0xFFFFFCF7),
-    SecondarySurface=Color(0xFFEEE3D4),
-    AccentBrown=Color(0xFF6B4F3A),
-    TextPrimary=Color(0xFF332A24),
-    TextSecondary=Color(0xFF665A50),
-    BorderSoft=Color(0xFFDED2C3),
-    ControlOutline=Color(0xFF897460),
-    SelectedSurface=Color(0xFFE9D8C6),
-    DisabledSurface=Color(0xFFE8DED1),
-    ErrorColor=Color(0xFFA13A32),
-    ErrorSurface=Color(0xFFFBE5DF),
-    WarningColor=Color(0xFF80551F),
-    SuccessColor=Color(0xFF476347),
-    ProteinColor=Color(0xFF82606B),
-    FatColor=Color(0xFF805327),
-    CarbColor=Color(0xFF66503D),
-    ChartTrack=Color(0xFFDACDBD),
-    ShadowColor=Color(0xFF332A24),
-    GlassEdge=Color(0xFFFFFFFF),
-    Caramel=Color(0xFFAE744C),
-    Apricot=Color(0xFFDAB28D),
-    Pistachio=Color(0xFFDDC8AE),
-    ProteinPastel=Color(0xFFF0DCC8)
+    PageBackground=Color(0xFFF2EDF2),
+    CardSurface=Color(0xFFFFFBFF),
+    SecondarySurface=Color(0xFFEBE4ED),
+    AccentBrown=Color(0xFF794467),
+    TextPrimary=Color(0xFF241F25),
+    TextSecondary=Color(0xFF625665),
+    BorderSoft=Color(0xFFD7CAD6),
+    ControlOutline=Color(0xFF887587),
+    SelectedSurface=Color(0xFFE9D8E6),
+    DisabledSurface=Color(0xFFE1DBE1),
+    ErrorColor=Color(0xFF9E314A),
+    ErrorSurface=Color(0xFFFAE1E6),
+    WarningColor=Color(0xFF785215),
+    SuccessColor=Color(0xFF33634C),
+    ProteinColor=Color(0xFF884E75),
+    FatColor=Color(0xFF77541D),
+    CarbColor=Color(0xFF665783),
+    ChartTrack=Color(0xFFD8CADA),
+    ShadowColor=Color(0xFF211A22),
+    GlassEdge=Color(0xFFB6A0B7),
 )
 val DarkPalette=WellnessPalette(
-    PageBackground=Color(0xFF211C18),
-    CardSurface=Color(0xFF302720),
-    SecondarySurface=Color(0xFF3C3026),
-    AccentBrown=Color(0xFFE0B590),
-    TextPrimary=Color(0xFFF4EBDD),
-    TextSecondary=Color(0xFFCABBAB),
-    BorderSoft=Color(0xFF514237),
-    ControlOutline=Color(0xFFA28C78),
-    SelectedSurface=Color(0xFF49372B),
-    DisabledSurface=Color(0xFF39312A),
-    ErrorColor=Color(0xFFFFB4A5),
-    ErrorSurface=Color(0xFF4A2927),
-    WarningColor=Color(0xFFEDCA8C),
-    SuccessColor=Color(0xFFBFD0BC),
-    ProteinColor=Color(0xFFE1BACA),
-    FatColor=Color(0xFFE5C296),
-    CarbColor=Color(0xFFCFC1AD),
-    ChartTrack=Color(0xFF51463A),
-    ShadowColor=Color(0xFF000000),
-    GlassEdge=Color(0xFFBBA38E),
-    Caramel=Color(0xFFE3B084),
-    Apricot=Color(0xFFE3B991),
-    Pistachio=Color(0xFFD9C1A2),
-    ProteinPastel=Color(0xFFDFCEBB)
+    PageBackground=Color(0xFF302931),
+    CardSurface=Color(0xFF171419),
+    SecondarySurface=Color(0xFF262027),
+    AccentBrown=Color(0xFFF1BADB),
+    TextPrimary=Color(0xFFF9F3F8),
+    TextSecondary=Color(0xFFD1C2CE),
+    BorderSoft=Color(0xFF493E48),
+    ControlOutline=Color(0xFF9D889B),
+    SelectedSurface=Color(0xFF493547),
+    DisabledSurface=Color(0xFF352E36),
+    ErrorColor=Color(0xFFFFADBD),
+    ErrorSurface=Color(0xFF48232F),
+    WarningColor=Color(0xFFEEC888),
+    SuccessColor=Color(0xFFA2D9B6),
+    ProteinColor=Color(0xFFE4A5CF),
+    FatColor=Color(0xFFE0BD84),
+    CarbColor=Color(0xFFBDB4E5),
+    ChartTrack=Color(0xFF514553),
+    ShadowColor=Color(0xFF0D0B0F),
+    GlassEdge=Color(0xFF7E667A),
 )
 val LocalWellnessPalette=staticCompositionLocalOf {LightPalette}
 val PageBackground:Color @Composable get()=LocalWellnessPalette.current.PageBackground
@@ -119,17 +107,12 @@ val CarbColor:Color @Composable get()=LocalWellnessPalette.current.CarbColor
 val ChartTrack:Color @Composable get()=LocalWellnessPalette.current.ChartTrack
 val ShadowColor:Color @Composable get()=LocalWellnessPalette.current.ShadowColor
 val GlassEdge:Color @Composable get()=LocalWellnessPalette.current.GlassEdge
-val Caramel:Color @Composable get()=LocalWellnessPalette.current.Caramel
-val Apricot:Color @Composable get()=LocalWellnessPalette.current.Apricot
-val Pistachio:Color @Composable get()=LocalWellnessPalette.current.Pistachio
-val ProteinPastel:Color @Composable get()=LocalWellnessPalette.current.ProteinPastel
-val PastelContent=Color(0xFF332A24)
-val CameraSurface=Color(0xFF332A24)
-val CameraContent=Color(0xFFFFFCF7)
+val CameraSurface=Color(0xFF211B22)
+val CameraContent=Color(0xFFFFFAFF)
 internal fun wellnessColorScheme(p:WellnessPalette,dark:Boolean)= (if(dark) darkColorScheme() else lightColorScheme()).copy(
     primary=p.AccentBrown, onPrimary=if(dark) p.PageBackground else p.CardSurface,
     primaryContainer=p.SelectedSurface, onPrimaryContainer=p.TextPrimary,
-    secondary=if(dark) p.Caramel else p.AccentBrown, onSecondary=if(dark) p.PageBackground else p.CardSurface,
+    secondary=p.AccentBrown, onSecondary=if(dark) p.PageBackground else p.CardSurface,
     secondaryContainer=p.SecondarySurface, onSecondaryContainer=p.TextPrimary,
     tertiary=p.CarbColor, onTertiary=if(dark) p.PageBackground else p.CardSurface,
     tertiaryContainer=p.SecondarySurface, onTertiaryContainer=p.TextPrimary,
@@ -142,7 +125,7 @@ internal fun wellnessColorScheme(p:WellnessPalette,dark:Boolean)= (if(dark) dark
     surfaceDim=p.SecondarySurface, surfaceTint=Color.Transparent,
     outline=p.ControlOutline, outlineVariant=p.BorderSoft,
     error=p.ErrorColor, onError=p.CardSurface, errorContainer=p.ErrorSurface, onErrorContainer=p.ErrorColor,
-    inverseSurface=p.TextPrimary, inverseOnSurface=p.CardSurface, inversePrimary=p.SelectedSurface,
+    inverseSurface=p.TextPrimary, inverseOnSurface=p.CardSurface, inversePrimary=if(dark) LightPalette.AccentBrown else DarkPalette.AccentBrown,
     scrim=p.ShadowColor,
 )
 
@@ -183,8 +166,8 @@ private fun typography(head:FontFamily)=Typography(
     val language=LocalConfiguration.current.locales[0].language
     val heading=if(language in listOf("ru","kk")) LoraFont else BodoniFont
     MaterialTheme(colorScheme=wellnessColorScheme(palette,dark),typography=typography(heading),
-        shapes=Shapes(extraSmall=RoundedCornerShape(12.dp),small=RoundedCornerShape(16.dp),
-            medium=RoundedCornerShape(24.dp),large=RoundedCornerShape(28.dp),extraLarge=RoundedCornerShape(32.dp))) {
+        shapes=Shapes(extraSmall=RoundedCornerShape(8.dp),small=RoundedCornerShape(12.dp),
+            medium=RoundedCornerShape(WellnessSpace.control),large=RoundedCornerShape(WellnessSpace.card),extraLarge=RoundedCornerShape(24.dp))) {
         CompositionLocalProvider(LocalWellnessPalette provides palette,LocalHeading provides heading,
             LocalContentColor provides palette.TextPrimary) {content()}
     }

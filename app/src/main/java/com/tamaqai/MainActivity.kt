@@ -69,9 +69,18 @@ class MainActivity : AppCompatActivity() {
         if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContent { TamaqTheme {
             if ((application as TamaqApplication).container.standalone!=null || BuildConfig.PORTFOLIO_DEMO) Column(Modifier.fillMaxSize().background(PageBackground)) {
-                Surface(color=MaterialTheme.colorScheme.primary, contentColor=MaterialTheme.colorScheme.onPrimary) {
-                    Text(if((application as TamaqApplication).container.standalone!=null) stringResource(R.string.standalone_badge) else "PORTFOLIO DEMO · FAKE AI · LOCAL BACKEND", style=MaterialTheme.typography.labelSmall,
-                        modifier=Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal=12.dp,vertical=6.dp))
+                Surface(color = CardSurface, contentColor = AccentBrown) {
+                    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+                        Row(Modifier.padding(horizontal = WellnessSpace.page, vertical = 6.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Spacer(Modifier.size(6.dp).background(AccentBrown, androidx.compose.foundation.shape.CircleShape))
+                            Text(if ((application as TamaqApplication).container.standalone != null)
+                                stringResource(R.string.standalone_badge) else "PORTFOLIO DEMO · FAKE AI · LOCAL BACKEND",
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                        HorizontalDivider(thickness = .5.dp, color = BorderSoft)
+                    }
                 }
                 Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) {WellnessGlassHost {TamaqEntry()}}
             } else WellnessGlassHost { TamaqEntry() }
@@ -102,9 +111,10 @@ class MainActivity : AppCompatActivity() {
     val activity=requireNotNull(androidx.activity.compose.LocalActivity.current)
     val light=!camera && MaterialTheme.colorScheme.background.luminance()>.5f
     val banner=(activity.application as TamaqApplication).container.standalone!=null || BuildConfig.PORTFOLIO_DEMO
+    val lightStatus = if (banner) CardSurface.luminance() > .5f else light
     SideEffect {
         androidx.core.view.WindowCompat.getInsetsController(activity.window,activity.window.decorView).apply {
-            isAppearanceLightStatusBars=light && !banner;isAppearanceLightNavigationBars=light
+            isAppearanceLightStatusBars=lightStatus;isAppearanceLightNavigationBars=light
         }
     }
 }
@@ -220,6 +230,9 @@ private fun TamaqRootNavigation() {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "home"
+    val roots = listOf("home", "history", "progress", "profile")
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val expandedNavigation = route in roots && configuration.screenWidthDp >= 840 && configuration.screenHeightDp >= 480
     // NavHost remembers destination lambdas; capture a live State instead of
     // the route String from the composition that first created each screen.
     val presentedRoute=rememberUpdatedState(route)
@@ -257,14 +270,13 @@ private fun TamaqRootNavigation() {
         } else if(drawerPreviouslyShown) {
             drawerPreviouslyShown=false
             withFrameNanos { }
-            runCatching {if(route=="home") menuFocus.requestFocus() else backgroundFocus.requestFocus()}
+            runCatching {if(expandedNavigation || route=="home") menuFocus.requestFocus() else backgroundFocus.requestFocus()}
         }
     }
     val scope=rememberCoroutineScope()
     val profile by container.account.profileState.collectAsStateWithLifecycle()
     val appearance by application.preferences.theme.collectAsStateWithLifecycle()
     val language=androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
-    val roots = listOf("home", "history", "progress", "profile")
     fun navigateRoot(destination:String, selectToday:Boolean=true) {
         if(destination=="home" && selectToday) home.today()
         nav.navigate(destination) {
@@ -310,7 +322,7 @@ private fun TamaqRootNavigation() {
             snackbar.showSnackbar(messageString(context, state.message)); scanner.dismissError()
         }
     }
-    CompositionLocalProvider(LocalWellnessOverlayBackdrop provides backdrop) {
+    CompositionLocalProvider(LocalWellnessOverlayBackdrop provides backdrop, LocalExpandedNavigation provides expandedNavigation) {
     ModalNavigationDrawer(drawerState=drawerState,gesturesEnabled=route in roots,
         scrimColor=ShadowColor.copy(alpha=WellnessGlass.scrimOpacity),drawerContent={
         ModalDrawerSheet(drawerContainerColor=Color.Transparent,drawerTonalElevation=0.dp,
@@ -331,16 +343,23 @@ private fun TamaqRootNavigation() {
         }
     }) {
     WellnessBackground(Modifier.fillMaxSize()) {
-    Scaffold(modifier=Modifier.focusRequester(backgroundFocus)
+    Row(Modifier.fillMaxSize().focusRequester(backgroundFocus)
         .focusProperties {onEnter={if(drawerPresented) cancelFocusChange()}}
         .focusRestorer().focusGroup()
-        .then(if(drawerPresented) Modifier.clearAndSetSemantics {} else Modifier),
+        .then(if(drawerPresented) Modifier.clearAndSetSemantics {} else Modifier)) {
+    if (expandedNavigation) {
+        ExpandedNavigation(route, roots, labels.map { stringResource(it) }, icons,
+            onSelect = { navigateRoot(it) }, onAdd = { addSheet = true },
+            onSettings = { scope.launch { drawerState.open() } }, settingsFocus = menuFocus,
+            modifier = Modifier.width(if (configuration.screenWidthDp >= 1100) 204.dp else 192.dp))
+    }
+    Scaffold(modifier = Modifier.weight(1f).fillMaxHeight(),
         containerColor = Color.Transparent, snackbarHost = {
             CompositionLocalProvider(LocalWellnessOverlay provides true) {SnackbarHost(snackbar) { WellnessSnackbar(it) }}
         },
         contentWindowInsets = if (route in listOf("scanner","barcode")) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
         bottomBar = {
-            if (route in roots) CompositionLocalProvider(LocalWellnessOverlay provides true) { FloatingNavigation(route, roots, labels.map { stringResource(it) }, icons) { destination ->
+            if (route in roots && !expandedNavigation) CompositionLocalProvider(LocalWellnessOverlay provides true) { FloatingNavigation(route, roots, labels.map { stringResource(it) }, icons) { destination ->
                             navigateRoot(destination)
             } }
         }) { padding ->
@@ -349,7 +368,7 @@ private fun TamaqRootNavigation() {
             bottom = if (route in roots) 0.dp else padding.calculateBottomPadding())
         val listBottom = padding.calculateBottomPadding() + 20.dp
         NavHost(nav, startDestination = "home", modifier = Modifier.padding(contentInsets).consumeWindowInsets(contentInsets).clipToBounds()
-            .then(if((route in roots || overlayNeedsBackdrop) && backdrop!=null)
+            .then(if((route in roots && !expandedNavigation || overlayNeedsBackdrop || drawerPresented) && backdrop!=null)
                 Modifier.hazeSource(backdrop,zIndex=1f,key=WellnessBackdropKeys.Content) else Modifier).background(PageBackground),
             // Tabs replace content immediately; fading two captured screens
             // beneath live glass caused a visible flash on the physical Xiaomi.
@@ -358,7 +377,7 @@ private fun TamaqRootNavigation() {
             exitTransition = { if(initialState.destination.route in roots && targetState.destination.route in roots) ExitTransition.None else fadeOut(tween(WellnessMotion.exit)) },
             popEnterTransition = { if (initialState.destination.route in roots && targetState.destination.route in roots) EnterTransition.None else fadeIn(tween(WellnessMotion.enter)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(WellnessMotion.enter),initialOffset={it/12}) },
             popExitTransition = { if(initialState.destination.route in roots && targetState.destination.route in roots) ExitTransition.None else fadeOut(tween(WellnessMotion.exit)) }) {
-            rootDestination("home") { RootContent("home",presentedRoute.value) {HomeScreen(home, daily, container.photos, ::edit, { nav.navigate("goals") }, onMenu={scope.launch {drawerState.open()}},onAdd = { addSheet = true }, bottomSpace = listBottom,onPlan={nav.navigate("plan")},
+            rootDestination("home") { RootContent("home",presentedRoute.value) {HomeScreen(home, daily, container.photos, ::edit, { nav.navigate("goals") }, onMenu={scope.launch {drawerState.open()}},onAdd = { addSheet = true }, bottomSpace = listBottom,onPlan={nav.navigate("plan")},onDailyPlan={nav.navigate("daily_plan")},
                 onScan={if(container.standalone!=null) nav.navigate("examples") else {scanner.captureDate(homeState.date);nav.navigate("scanner")}},
                 onManual={home.createManual(::edit)},menuFocusRequester=menuFocus)} }
             rootDestination("history") { RootContent("history",presentedRoute.value) {HistoryScreen(daily, container.photos, { uid -> home.open(uid,::edit) }, { day -> home.selectDate(day); navigateRoot("home",selectToday=false) }, bottomSpace = listBottom)} }
@@ -420,6 +439,7 @@ private fun TamaqRootNavigation() {
             }) }
         }
     }
+    } // Rail and content
     if (scannerState is ScannerState.Loading && route != "scanner") WellnessDialog(onDismissRequest = {},
         properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         text = { Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

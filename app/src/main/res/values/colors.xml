@@ -1,9 +1,9 @@
 <resources>
-    <!-- Launch/system-window colors mirror the Compose wellness palette. -->
-    <color name="wellness_background">#F7F2EA</color>
-    <color name="wellness_accent">#6B4F3A</color>
-    <color name="wellness_card">#FFFCF7</color>
-    <color name="wellness_fat">#805327</color>
-    <color name="wellness_carbs">#66503D</color>
-    <color name="wellness_protein">#82606B</color>
+    <!-- Window, splash and launcher colors mirror their Compose roles. -->
+    <color name="wellness_background">#F2EDF2</color>
+    <color name="wellness_accent">#794467</color>
+    <color name="wellness_card">#FFFBFF</color>
+    <color name="wellness_fat">#77541D</color>
+    <color name="wellness_carbs">#665783</color>
+    <color name="wellness_protein">#884E75</color>
 </resources>

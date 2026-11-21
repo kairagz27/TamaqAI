@@ -58,6 +58,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with: {distribution: temurin, java-version: '21'}
+      - name: Bootstrap the pinned Gradle distribution
+        # Retry the download only. Build, lint and test failures still fail on the first run.
+        run: bash gradlew --version || { sleep 10 && bash gradlew --version; }
       - name: Reclaim unused toolchain space on the disposable hosted runner
         run: sudo rm -rf /usr/share/dotnet
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
@@ -85,6 +88,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with: {distribution: temurin, java-version: '21'}
+      - name: Bootstrap the pinned Gradle distribution
+        # Retry the download only. Build, lint and test failures still fail on the first run.
+        run: bash gradlew --version || { sleep 10 && bash gradlew --version; }
       - name: Reclaim unused toolchain space on the disposable hosted runner
         run: sudo rm -rf /usr/share/dotnet
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
@@ -140,6 +146,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with: {distribution: temurin, java-version: '21'}
+      - name: Bootstrap the pinned Gradle distribution
+        # Retry the download only. Build, lint and test failures still fail on the first run.
+        run: bash gradlew --version || { sleep 10 && bash gradlew --version; }
       - name: Reclaim unused toolchain space on the disposable hosted runner
         run: sudo rm -rf /usr/share/dotnet
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
@@ -178,7 +187,7 @@ jobs:
             adb shell svc wifi disable
             adb shell svc data disable
             ./gradlew connectedStandaloneDemoAndroidTest -PtamaqStandaloneTest=true --no-daemon --no-parallel --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8' -Pandroid.testInstrumentationRunnerArguments.class=com.tamaqai.data.StandaloneDemoPersistenceTest,com.tamaqai.data.MealPlanningPersistenceTest,com.tamaqai.ui.PlanningViewModelRecoveryTest,com.tamaqai.ui.DrawerInlineTest,com.tamaqai.ui.WeightChartAnimationTest
-      - name: Require all 24 standalone, planner, drawer and chart tests without skips
+      - name: Require all 25 standalone, planner, drawer and chart tests without skips
         run: |
           python3 - <<'PY'
           import sys
@@ -209,6 +218,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with: {distribution: temurin, java-version: '21'}
+      - name: Bootstrap the pinned Gradle distribution
+        # Retry the download only. Build, lint and test failures still fail on the first run.
+        run: bash gradlew --version || { sleep 10 && bash gradlew --version; }
       - name: Reclaim unused toolchain space on the disposable hosted runner
         run: sudo rm -rf /usr/share/dotnet
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd

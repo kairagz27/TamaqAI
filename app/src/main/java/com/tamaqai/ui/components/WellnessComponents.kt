@@ -5,11 +5,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,9 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -28,13 +36,12 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tamaqai.R
 import com.tamaqai.ui.theme.*
 
-/** Warm base layer shared by every screen. */
+/** Base layer shared by every screen. */
 @Composable fun WellnessBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     Box(modifier.background(PageBackground), content = content)
 }
@@ -113,32 +120,114 @@ import com.tamaqai.ui.theme.*
     }
 }
 
+val LocalExpandedNavigation = staticCompositionLocalOf { false }
+
+/** The four root destinations share the very same back stack on compact and expanded windows. */
+@Composable
+fun ExpandedNavigation(
+    selected: String, destinations: List<String>, labels: List<String>, icons: List<ImageVector>,
+    onSelect: (String) -> Unit, onAdd: () -> Unit, onSettings: () -> Unit,
+    settingsFocus: FocusRequester, modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(WellnessSpace.card)
+    BoxWithConstraints(
+        modifier.fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(
+            WindowInsetsSides.Top + WindowInsetsSides.Start + WindowInsetsSides.Bottom))
+            .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+            .clip(shape).background(CardSurface).border(.7.dp, BorderSoft, shape)
+            .semantics { isTraversalGroup = true }.testTag("studio-rail"),
+    ) {
+        val minimumHeight = maxHeight
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minimumHeight)
+            .padding(horizontal = 10.dp, vertical = 16.dp)) {
+            Row(Modifier.padding(start = 6.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.ic_tamaq_mark), null, Modifier.size(28.dp), tint = AccentBrown)
+                Text(stringResource(R.string.app_name), color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+            }
+            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                destinations.forEachIndexed { i, destination ->
+                    val active = selected == destination
+                    val interactions = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    val focused by interactions.collectIsFocusedAsState()
+                    val rowShape = RoundedCornerShape(12.dp)
+                    Row(Modifier.fillMaxWidth().heightIn(min = WellnessSpace.touch)
+                        .clip(rowShape)
+                        .then(if (active) Modifier.background(Brush.horizontalGradient(
+                            listOf(SelectedSurface, SecondarySurface),
+                        )) else Modifier)
+                        .then(if (focused) Modifier.border(1.dp, AccentBrown, rowShape) else Modifier)
+                        .selectable(active, interactionSource = interactions, indication = LocalIndication.current,
+                            role = Role.Tab, onClick = { onSelect(destination) })
+                        .testTag("rail-" + destination).padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(icons[i], null, Modifier.size(20.dp), tint = if (active) AccentBrown else TextSecondary)
+                        Text(labels[i], color = if (active) TextPrimary else TextSecondary,
+                            style = if (active) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(16.dp))
+            HorizontalDivider(thickness = .5.dp, color = BorderSoft)
+            Spacer(Modifier.height(8.dp))
+            FilledTonalButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = WellnessSpace.touch)
+                .testTag("rail-add"), contentPadding = PaddingValues(8.dp),
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = SelectedSurface, contentColor = AccentBrown)) {
+                Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.add_sheet_title))
+            }
+            TextButton(onClick = onSettings, modifier = Modifier.fillMaxWidth().heightIn(min = WellnessSpace.touch)
+                .focusRequester(settingsFocus).testTag("rail-settings"),
+                colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary)) {
+                Icon(Icons.Outlined.Settings, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.settings))
+            }
+        }
+    }
+}
+
 @Composable fun FloatingNavigation(selected: String, destinations: List<String>, labels: List<String>,
     icons: List<androidx.compose.ui.graphics.vector.ImageVector>, onSelect: (String) -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
-    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = WellnessSpace.page, vertical = 8.dp)
-        .shadow(WellnessGlass.shadow, shape,ambientColor=ShadowColor.copy(alpha=WellnessGlass.shadowOpacity),spotColor=ShadowColor.copy(alpha=WellnessGlass.shadowOpacity)).clip(shape)
-        .glassBackdrop(material=WellnessGlassMaterial.Navigation)
-        .border(.5.dp, GlassEdge.copy(alpha=.4f), shape).padding(horizontal=4.dp,vertical=2.dp)) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier.fillMaxWidth().navigationBarsPadding()
+            .padding(horizontal = WellnessSpace.page, vertical = WellnessSpace.small)
+            .shadow(WellnessGlass.shadow, shape).clip(shape)
+            .glassBackdrop(material = WellnessGlassMaterial.Navigation)
+            .border(.7.dp, BorderSoft, shape).selectableGroup().padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         destinations.forEachIndexed { i, route ->
             val active = route == selected
-            val interactions=remember {androidx.compose.foundation.interaction.MutableInteractionSource()}
+            val interactions = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             val pressed by interactions.collectIsPressedAsState()
-            val scale by animateFloatAsState(if(pressed) .96f else 1f,tween(WellnessMotion.press),label="navigation press")
-            val selectedColor = androidx.compose.animation.animateColorAsState(if(active) SelectedSurface else Color.Transparent,tween(WellnessMotion.press),label="navigation selection")
-            Column(Modifier.weight(1f).heightIn(min = 60.dp).clip(RoundedCornerShape(22.dp))
-                .selectable(active,interactionSource=interactions,indication=null,role = Role.Tab, onClick = { onSelect(route) }).padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(Modifier.size(42.dp,28.dp).graphicsLayer {scaleX=scale;scaleY=scale}
-                    // Read animation state in drawing, keeping text/layout out of each color frame.
-                    .drawBehind {
-                        val radius = 12.dp.toPx()
-                        drawRoundRect(selectedColor.value, cornerRadius = CornerRadius(radius, radius))
-                    },contentAlignment=Alignment.Center) {
-                    Icon(icons[i], null, modifier = Modifier.size(23.dp), tint = if (active) AccentBrown else TextSecondary)
-                }
-                Text(labels[i], color = if (active) AccentBrown else TextSecondary, fontSize = 11.sp, lineHeight = 16.sp,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val focused by interactions.collectIsFocusedAsState()
+            val scale by animateFloatAsState(if (pressed) .96f else 1f, tween(WellnessMotion.press), label = "navigation press")
+            val selectedColor = androidx.compose.animation.animateColorAsState(
+                if (active) SelectedSurface else Color.Transparent,
+                tween(WellnessMotion.press), label = "navigation selection",
+            )
+            val pill = RoundedCornerShape(16.dp)
+            Column(
+                Modifier.weight(1f).heightIn(min = 54.dp).clip(pill)
+                    .drawBehind { drawRect(selectedColor.value) }
+                    .then(if (focused) Modifier.border(1.dp, AccentBrown, pill) else Modifier)
+                    .selectable(active, interactionSource = interactions, indication = null,
+                        role = Role.Tab, onClick = { onSelect(route) })
+                    .padding(horizontal = 2.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+            ) {
+                Icon(icons[i], null, Modifier.size(21.dp).graphicsLayer { scaleX = scale; scaleY = scale },
+                    tint = if (active) AccentBrown else TextSecondary)
+                Text(labels[i], color = if (active) TextPrimary else TextSecondary,
+                    fontSize = 11.sp, lineHeight = 15.sp,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }
@@ -157,30 +246,43 @@ import com.tamaqai.ui.theme.*
     LaunchedEffect(value, focused) { if (!focused) input = percentText() }
     val percentLabel = stringResource(R.string.eaten_percent)
     Text(title, style = MaterialTheme.typography.titleMedium)
-    val options = listOf(1.0 to R.string.portion_all, .5 to R.string.portion_half, .25 to R.string.portion_quarter, null to R.string.portion_other)
-    val columns = if (LocalDensity.current.fontScale > 1.15f) 2 else 4
-    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      options.chunked(columns).forEach { group ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-          group.forEach { (amount, text) ->
-            val selected = if (amount == null) custom else !custom && number == amount
-            val label = stringResource(text)
-            val shape = RoundedCornerShape(14.dp)
-            Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(shape)
-                .background(if (selected) MaterialTheme.colorScheme.primary else if (!enabled) DisabledSurface else SecondarySurface)
-                .border(.5.dp, if (selected) Color.Transparent else BorderSoft, shape)
-                .selectable(selected, enabled, role = Role.RadioButton, onClick = {
-                    custom = amount == null
-                    if (amount != null) update(amount.toString()) else input = percentText()
-                }).semantics { contentDescription = "$semanticPrefix: $label" }.padding(horizontal = 3.dp, vertical = 12.dp),
-                contentAlignment = Alignment.Center) {
-                Text(label, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (selected) MaterialTheme.colorScheme.onPrimary else if (!enabled) TextSecondary else TextPrimary,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    val options = listOf(1.0 to stringResource(R.string.portion_all), .5 to stringResource(R.string.portion_half),
+        .25 to stringResource(R.string.portion_quarter), null to stringResource(R.string.portion_other))
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    val widestLabel = with(density) {
+        options.maxOf { (_, label) -> measurer.measure(label, labelStyle, softWrap = false).size.width }.toDp()
+    }
+    val cellWidth = maxOf(48.dp, widestLabel + 18.dp)
+    val gap = 6.dp
+    BoxWithConstraints(Modifier.fillMaxWidth().then(if (component) Modifier else Modifier.testTag("whole-portion-options"))) {
+        val columns = when {
+            maxWidth >= cellWidth * 4 + gap * 3 -> 4
+            maxWidth >= cellWidth * 2 + gap -> 2
+            else -> 1
+        }
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(gap)) {
+            options.chunked(columns).forEach { group ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    group.forEach { (amount, label) ->
+                        val selected = if (amount == null) custom else !custom && number == amount
+                        val shape = RoundedCornerShape(WellnessSpace.control)
+                        Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(shape)
+                            .background(if (selected) MaterialTheme.colorScheme.primary else SecondarySurface)
+                            .border(.5.dp, if (selected) Color.Transparent else BorderSoft, shape)
+                            .selectable(selected, enabled, role = Role.RadioButton, onClick = {
+                                custom = amount == null
+                                if (amount != null) update(amount.toString()) else input = percentText()
+                            }).semantics { contentDescription = "$semanticPrefix: $label" }
+                            .padding(horizontal = 8.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            Text(label, style = labelStyle, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else if (!enabled) TextSecondary else TextPrimary)
+                        }
+                    }
+                }
             }
         }
-        }
-      }
     }
     if (custom) {
         WellnessTextField(input, { text -> input = text; val parsed = text.replace(',', '.').toDoubleOrNull()

@@ -8,9 +8,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -63,7 +66,7 @@ private object AccountDrawerGeometry {
     val row = 56.dp
     val iconField = 36.dp
     val icon = 20.dp
-    val goalRadius = 22.dp
+    val goalRadius = WellnessSpace.card
 }
 
 /**
@@ -167,17 +170,17 @@ fun AccountDrawer(
         DrawerGroupTitle(stringResource(R.string.drawer_nutrition_group))
         DrawerDestinationRow(
             "goals", stringResource(R.string.drawer_my_goals), Icons.Outlined.Flag,
-            selected = currentRoute == "goals", iconSurface = Pistachio, iconContent = PastelContent,
+            selected = currentRoute == "goals",
         ) { onNavigate("goals") }
         DrawerDestinationRow(
             "plan", stringResource(R.string.meal_plan), Icons.Outlined.RestaurantMenu,
-            selected = currentRoute == "plan", iconSurface = Apricot, iconContent = PastelContent,
+            selected = currentRoute == "plan",
         ) { onNavigate("plan") }
 
         Spacer(Modifier.height(WellnessSpace.section))
         DrawerGroupTitle(stringResource(R.string.drawer_application_group))
         DrawerAccordion("appearance", stringResource(R.string.appearance), Icons.Outlined.Palette,
-            themeLabel, Apricot, expanded == "appearance", { expanded = if (expanded == "appearance") null else "appearance" }) {
+            themeLabel, expanded == "appearance", { expanded = if (expanded == "appearance") null else "appearance" }) {
             Column(Modifier.selectableGroup()) {
                 listOf(ThemeMode.System to R.string.theme_system, ThemeMode.Light to R.string.theme_light,
                     ThemeMode.Dark to R.string.theme_dark).forEach { (mode, label) ->
@@ -186,7 +189,7 @@ fun AccountDrawer(
             }
         }
         DrawerAccordion("language", stringResource(R.string.language), Icons.Outlined.Language,
-            languageLabel, ProteinPastel, expanded == "language", { expanded = if (expanded == "language") null else "language" }) {
+            languageLabel, expanded == "language", { expanded = if (expanded == "language") null else "language" }) {
             Column(Modifier.selectableGroup()) {
                 listOf("ru" to R.string.language_ru, "kk" to R.string.language_kk, "en" to R.string.language_en).forEach { (tag, label) ->
                     DrawerChoice("language-$tag", stringResource(label), languageCode == tag) { onLanguageChange(tag) }
@@ -194,14 +197,14 @@ fun AccountDrawer(
             }
         }
         DrawerAccordion("settings", stringResource(R.string.settings), Icons.Outlined.Settings,
-            null, SecondarySurface, expanded == "settings", { expanded = if (expanded == "settings") null else "settings" }) {
+            null, expanded == "settings", { expanded = if (expanded == "settings") null else "settings" }) {
             Text(stringResource(if (localOnly) R.string.standalone_local_only else R.string.privacy_body),
                 style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             WellnessTextButton({ onNavigate("goals") }) { Text(stringResource(R.string.goals_title)) }
             WellnessTextButton({ onNavigate("settings") }) { Text(stringResource(R.string.privacy_title)) }
         }
         DrawerAccordion("about", stringResource(R.string.about_app), Icons.Outlined.Info,
-            null, SecondarySurface, expanded == "about", { expanded = if (expanded == "about") null else "about" }) {
+            null, expanded == "about", { expanded = if (expanded == "about") null else "about" }) {
             Text("TamaqAI ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.about_description), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
@@ -210,7 +213,7 @@ fun AccountDrawer(
         if (!isGuest && !localOnly) {
             DrawerDestinationRow(
                 "logout", stringResource(R.string.account_logout), Icons.AutoMirrored.Outlined.Logout,
-                iconSurface = SecondarySurface, showChevron = false, onClick = onLogout,
+                showChevron = false, onClick = onLogout,
             )
         }
         Text(
@@ -226,16 +229,16 @@ private fun CurrentGoalCard(goals: DailyGoals, onClick: () -> Unit) {
     val shape = RoundedCornerShape(AccountDrawerGeometry.goalRadius)
     Column(
         Modifier.fillMaxWidth().testTag("drawer-goal").clip(shape)
-            .background(SecondarySurface.copy(alpha = .82f))
+            .background(SecondarySurface.copy(alpha = .82f)).border(.7.dp, BorderSoft, shape)
             .clickable(role = Role.Button, onClick = onClick).padding(WellnessSpace.gap),
         verticalArrangement = Arrangement.spacedBy(WellnessSpace.small),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(WellnessSpace.small)) {
             Box(
-                Modifier.size(32.dp).background(Pistachio, CircleShape),
+                Modifier.size(32.dp).background(SelectedSurface, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.TrackChanges, null, Modifier.size(18.dp), tint = PastelContent)
+                Icon(Icons.Outlined.TrackChanges, null, Modifier.size(18.dp), tint = AccentBrown)
             }
             Text(stringResource(R.string.drawer_daily_target), Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge, color = TextSecondary)
@@ -272,8 +275,6 @@ private fun DrawerDestinationRow(
     icon: ImageVector,
     value: String? = null,
     selected: Boolean = false,
-    iconSurface: Color,
-    iconContent: Color = TextPrimary,
     showChevron: Boolean = true,
     expanded: Boolean? = null,
     onClick: () -> Unit,
@@ -281,6 +282,7 @@ private fun DrawerDestinationRow(
     val expansionLabel = expanded?.let { stringResource(if (it) R.string.drawer_expanded else R.string.drawer_collapsed) }
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
+    val focused by interactions.collectIsFocusedAsState()
     val pressScale by animateFloatAsState(if (pressed) .98f else 1f, tween(WellnessMotion.press), label = "drawer press")
     val stackedValue = LocalDensity.current.fontScale > 1.15f
     val shape = RoundedCornerShape(WellnessSpace.control)
@@ -288,7 +290,10 @@ private fun DrawerDestinationRow(
         Modifier.fillMaxWidth().testTag("drawer-$destination").heightIn(min = AccountDrawerGeometry.row)
             .then(if (expansionLabel != null) Modifier.semantics { stateDescription = expansionLabel } else Modifier)
             .graphicsLayer { scaleX = pressScale; scaleY = pressScale }.clip(shape)
-            .background(if (selected) SelectedSurface else Color.Transparent)
+            .then(if (selected) Modifier.background(
+                Brush.horizontalGradient(listOf(SelectedSurface, SecondarySurface)),
+            ) else Modifier)
+            .then(if (focused) Modifier.border(1.dp, AccentBrown, shape) else Modifier)
             .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick)
             .then(if (selected) Modifier.semantics { this.selected = true } else Modifier)
             .padding(horizontal = 4.dp, vertical = WellnessSpace.small),
@@ -296,10 +301,10 @@ private fun DrawerDestinationRow(
         horizontalArrangement = Arrangement.spacedBy(WellnessSpace.compact),
     ) {
         Box(
-            Modifier.size(AccountDrawerGeometry.iconField).background(iconSurface.copy(alpha = .55f), RoundedCornerShape(12.dp)),
+            Modifier.size(AccountDrawerGeometry.iconField),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, Modifier.size(AccountDrawerGeometry.icon), tint = iconContent)
+            Icon(icon, null, Modifier.size(AccountDrawerGeometry.icon), tint = if (selected) AccentBrown else TextSecondary)
         }
         Column(Modifier.weight(1f)) {
             Text(title, color = TextPrimary, style = MaterialTheme.typography.bodyMedium,
@@ -315,10 +320,10 @@ private fun DrawerDestinationRow(
 
 /** Lightweight preferences remain in the modal; complex/destructive actions retain their own flow. */
 @Composable
-private fun DrawerAccordion(id: String, title: String, icon: ImageVector, value: String?, surface: Color,
+private fun DrawerAccordion(id: String, title: String, icon: ImageVector, value: String?,
     expanded: Boolean, onToggle: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column {
-        DrawerDestinationRow(id, title, icon, value, selected = expanded, iconSurface = surface,
+        DrawerDestinationRow(id, title, icon, value, selected = expanded,
             expanded = expanded, onClick = onToggle)
         AnimatedVisibility(expanded) {
             Column(Modifier.fillMaxWidth().padding(start = 40.dp, bottom = 8.dp)

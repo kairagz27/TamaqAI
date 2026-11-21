@@ -8,7 +8,8 @@
     <string name="history_calendar_hint">Күн астындағы сан — жазба саны. Ас қабылдауларын көру үшін күнді түртіңіз.</string>
     <string name="whole_month">Бүкіл ай</string>
     <string name="open_day">Күнді ашу</string>
-    <string name="history_search">Атауы бойынша іздеу</string>
+    <string name="history_search">Бүкіл күнделіктен іздеу</string>
+    <string name="history_clear_search">Іздеуді тазалау</string>
     <string name="history_empty_title">Жазбалар табылмады</string>
     <string name="history_empty_body">Басқа күн не айды таңдаңыз немесе іздеуді өзгертіңіз.</string>
 </resources>

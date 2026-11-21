@@ -136,6 +136,7 @@
     <string name="weight_delete_title">Удалить измерение?</string>
     <string name="weight_delete_body">Это измерение исчезнет из журнала и графика.</string>
     <string name="weight_empty_title">Первое измерение</string>
+    <string name="chart_period_empty">За этот период нет измерений веса.</string>
     <string name="weight_empty_body">Добавьте вес вручную в килограммах. Здесь появится график ваших измерений.</string>
     <string name="days_7">7 дней</string>
     <string name="days_30">30 дней</string>

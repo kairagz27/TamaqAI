@@ -42,7 +42,7 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_system">Как в системе</string>
-    <string name="appearance_hint">Спокойные тёплые поверхности. Тема применяется сразу и сохраняется на устройстве.</string>
+    <string name="appearance_hint">Выберите оформление. Приложение сохранит выбор на этом устройстве.</string>
     <string name="language">Язык</string>
     <string name="language_hint">Выбор относится только к TamaqAI. Названия ваших блюд не переводятся.</string>
     <string name="language_ru">Русский</string>

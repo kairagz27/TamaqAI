@@ -88,7 +88,8 @@
     <string name="mp_unit_unknown">единица не уточнена</string>
     <string name="mp_remove_manual">Удалить ручную позицию?</string>
     <string name="mp_note_for">Заметка: %1$s</string>
-    <string name="mp_home_summary">%1$d дн. · %2$d приёмов в этот день</string>
+    <string name="mp_home_start">Выберите рецепты и составьте список покупок.</string>
+    <string name="mp_home_summary">Дней в плане: %1$d · Блюд на эту дату: %2$d</string>
     <string name="mp_open_period">Открыть план</string>
     <string name="mp_remove_manual_hint">Будет удалена только эта ручная позиция и её заметка.</string>
     <string name="mp_name_hint">Введите от 1 до 160 символов.</string>

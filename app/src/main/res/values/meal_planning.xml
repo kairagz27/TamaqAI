@@ -88,7 +88,8 @@
     <string name="mp_unit_unknown">unit unspecified</string>
     <string name="mp_remove_manual">Delete manual item?</string>
     <string name="mp_note_for">Note: %1$s</string>
-    <string name="mp_home_summary">%1$d days · %2$d meals on this day</string>
+    <string name="mp_home_start">Choose recipes and prepare your shopping list.</string>
+    <string name="mp_home_summary">Planning days: %1$d · Meals on this date: %2$d</string>
     <string name="mp_open_period">Open plan</string>
     <string name="mp_remove_manual_hint">Only this manual shopping item and its note will be deleted.</string>
     <string name="mp_name_hint">Enter 1–160 characters.</string>

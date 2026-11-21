@@ -1,4 +1,9 @@
 <resources>
-    <color name="wellness_background">#211C18</color>
-    <color name="wellness_accent">#E0B590</color>
+    <!-- Window, splash and launcher colors mirror their Compose roles. -->
+    <color name="wellness_background">#302931</color>
+    <color name="wellness_accent">#F1BADB</color>
+    <color name="wellness_card">#171419</color>
+    <color name="wellness_fat">#E0BD84</color>
+    <color name="wellness_carbs">#BDB4E5</color>
+    <color name="wellness_protein">#E4A5CF</color>
 </resources>

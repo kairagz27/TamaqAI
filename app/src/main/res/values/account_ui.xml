@@ -8,7 +8,8 @@
     <string name="history_calendar_hint">The number below a date is its entry count. Tap a day to see its meals.</string>
     <string name="whole_month">Whole month</string>
     <string name="open_day">Open day</string>
-    <string name="history_search">Search by name</string>
+    <string name="history_search">Search all diary entries</string>
+    <string name="history_clear_search">Clear search</string>
     <string name="history_empty_title">No entries found</string>
     <string name="history_empty_body">Choose another day or month, or change your search.</string>
 </resources>

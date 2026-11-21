@@ -6,28 +6,27 @@ import org.junit.Assert.*
 import org.junit.Test
 import kotlin.math.pow
 
-/** Fixed warmth and readable foregrounds are independent of wallpaper / dynamic color. */
+/** Color roles are fixed across wallpapers; status and camera controls are also checked over photos. */
 class WellnessPaletteTest {
-    @Test fun requestedWellnessAnchorsArePreserved() {
-        assertEquals(Color(0xFFF7F2EA), LightPalette.PageBackground)
-        assertEquals(Color(0xFF211C18), DarkPalette.PageBackground)
-        assertEquals(Color(0xFFF4EBDD), DarkPalette.TextPrimary)
+    @Test fun referenceCanvasPanelsAndAccentRemainDistinct() {
+        assertEquals(Color(0xFF302931), DarkPalette.PageBackground)
+        assertEquals(Color(0xFF171419), DarkPalette.CardSurface)
+        assertEquals(Color(0xFFF1BADB), DarkPalette.AccentBrown)
+        assertTrue(luminance(DarkPalette.PageBackground) > luminance(DarkPalette.CardSurface))
+        assertTrue(luminance(LightPalette.PageBackground) < luminance(LightPalette.CardSurface))
     }
 
-    @Test fun surfacesAndMaterialAccentRolesRemainWarm() {
+    @Test fun materialComponentsInheritTheFixedPalette() {
         for ((palette, dark) in listOf(LightPalette to false, DarkPalette to true)) {
-            val colors = wellnessColorScheme(palette, dark)
-            listOf(palette.PageBackground, palette.CardSurface, palette.SecondarySurface,
-                palette.SelectedSurface, palette.DisabledSurface, palette.BorderSoft,
-                palette.ChartTrack, colors.primary, colors.secondary, colors.tertiary,
-                colors.surface, colors.surfaceVariant, colors.surfaceContainerLowest,
-                colors.surfaceContainerLow, colors.surfaceContainer,
-                colors.surfaceContainerHigh, colors.surfaceContainerHighest,
-                colors.surfaceBright, colors.surfaceDim).forEach { color ->
-                assertTrue("Warm colors cannot acquire an olive tint: $color",
-                    color.red >= color.green && color.green >= color.blue)
-            }
-            assertEquals(Color.Transparent, colors.surfaceTint)
+            val scheme = wellnessColorScheme(palette, dark)
+            assertEquals(palette.AccentBrown, scheme.primary)
+            assertEquals(palette.SelectedSurface, scheme.primaryContainer)
+            assertEquals(palette.PageBackground, scheme.background)
+            assertEquals(palette.CardSurface, scheme.surfaceContainer)
+            assertEquals(palette.SecondarySurface, scheme.surfaceContainerHighest)
+            assertEquals(palette.ErrorColor, scheme.error)
+            assertEquals(Color.Transparent, scheme.surfaceTint)
+            assertContrast(scheme.inversePrimary, scheme.inverseSurface, 4.5)
         }
     }
 
@@ -94,14 +93,16 @@ class WellnessPaletteTest {
         }
     }
 
-    @Test fun drawerNestedWarmLayersRetainTextAndIconContrast() {
+    @Test fun drawerLabelsFocusAndSelectedTabsAreReadableOverBothPhotoExtremes() {
         for ((p, dark) in listOf(LightPalette to false, DarkPalette to true)) {
             val opacity = if (dark) WellnessGlass.darkPanelOpacity else WellnessGlass.panelOpacity
             for (photo in listOf(Color.Black, Color.White)) {
                 val panel = composite(p.CardSurface, photo, opacity)
                 assertContrast(p.TextSecondary, composite(p.SecondarySurface, panel, .82f), 4.5)
-                for (iconFill in listOf(p.Pistachio, p.Apricot, p.ProteinPastel)) {
-                    assertContrast(PastelContent, composite(iconFill, panel, .55f), 3.0)
+                for (surface in listOf(panel, p.SelectedSurface, p.SecondarySurface)) {
+                    assertContrast(p.TextPrimary, surface, 4.5)
+                    assertContrast(p.TextSecondary, surface, 4.5)
+                    assertContrast(p.AccentBrown, surface, 4.5)
                 }
             }
         }

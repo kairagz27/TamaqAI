@@ -48,20 +48,30 @@ for name in ('Light', 'Dark'):
     ratios = {f'{f}/{b}': round(contrast(colors[f], colors[b]), 3) for f, b, _ in pairs}
     for f, b, minimum in pairs:
         assert contrast(colors[f], colors[b]) >= minimum, (name, f, b, ratios[f'{f}/{b}'])
-    for role in (*surfaces, 'BorderSoft', 'ControlOutline', 'ChartTrack',
-                 'AccentBrown', 'Caramel', 'Apricot', 'Pistachio', 'ProteinPastel'):
+    # Keep shared surfaces within the graphite/plum family even if a new Material
+    # role is added. Error/success/warning colors intentionally have separate hues.
+    for role in (*surfaces, 'BorderSoft', 'ControlOutline', 'ChartTrack', 'AccentBrown'):
         r, g, b = (int(colors[role][i:i+2], 16) for i in (0, 2, 4))
-        assert r >= g >= b, (name, role, 'surface / accent acquired a cool or olive tint')
+        assert min(r, b) >= g, (name, role, 'unexpected green/brown tint')
+    assert contrast(colors['AccentBrown'], colors['SelectedSurface']) >= 4.5
+    for role in ('ProteinColor', 'FatColor', 'CarbColor', 'AccentBrown'):
+        assert contrast(colors[role], colors['ChartTrack']) >= 3, (name, role, 'chart stroke')
+    launch_roles = {'wellness_background': 'PageBackground', 'wellness_accent': 'AccentBrown',
+                    'wellness_card': 'CardSurface', 'wellness_protein': 'ProteinColor',
+                    'wellness_carbs': 'CarbColor', 'wellness_fat': 'FatColor'}
+    values = 'values' if name == 'Light' else 'values-night'
+    window_colors = {n.get('name'): n.text for n in ET.parse(res / values / 'colors.xml').getroot().findall('color')}
+    for resource, role in launch_roles.items():
+        assert window_colors[resource] == '#'+colors[role], (name, resource, role)
     label = colors['PageBackground'] if name == 'Dark' else colors['CardSurface']
     button = contrast(colors['AccentBrown'], label)
     assert button >= 4.5
-    assert contrast(colors['Apricot'], '332A24') >= 4.5
     glass_ratios = {}
     for material in ('card', 'navigation', 'panel', 'field'):
         token = ('dark'+material[0].upper()+material[1:] if name == 'Dark' else material)+'Opacity'
         alpha = opacities[token]
         assert 0 < alpha < 1, (token, 'glass must remain translucent')
-        # Cards use the shared warm page source. Navigation / dense panels /
+        # Cards use the shared page source. Navigation / dense panels /
         # fields also pass worst-case black / white photograph samples because
         # navigation can sample visible meal photos from the shared Content layer.
         backgrounds = [colors[role] for role in ('PageBackground', 'CardSurface', 'SecondarySurface')]
@@ -116,7 +126,7 @@ for directory, (strings, plurals) in catalogs.items():
 assert {'one', 'few', 'many', 'other'} <= catalogs['values-ru'][1]['meal_count'].keys()
 report = {'palettes': palettes, 'fonts': fonts, 'locale_strings': len(baseline),
           'complete_locales': ['en', 'ru', 'kk'], 'russian_plural_forms': True,
-          'fixed_warm_palette': True, 'material_surface_tint_disabled': True}
+          'fixed_graphite_plum_palette': True, 'material_surface_tint_disabled': True}
 target = Path(__file__).with_name('assets-audit.json')
 target.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
 print(json.dumps({'palette_contrast': True, 'font_glyphs': True, 'complete_locales': True, 'strings': len(baseline)}))

@@ -88,7 +88,8 @@
     <string name="mp_unit_unknown">бірлік көрсетілмеген</string>
     <string name="mp_remove_manual">Қолмен қосылған позицияны жою керек пе?</string>
     <string name="mp_note_for">Жазба: %1$s</string>
-    <string name="mp_home_summary">%1$d күн · осы күнге %2$d ас</string>
+    <string name="mp_home_start">Рецептерді таңдап, сатып алу тізімін жасаңыз.</string>
+    <string name="mp_home_summary">Жоспардағы күндер: %1$d · Осы күнгі тағамдар: %2$d</string>
     <string name="mp_open_period">Жоспарды ашу</string>
     <string name="mp_remove_manual_hint">Тек осы қолмен қосылған позиция мен оның жазбасы жойылады.</string>
     <string name="mp_name_hint">1–160 таңба енгізіңіз.</string>

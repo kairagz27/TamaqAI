@@ -42,7 +42,7 @@
     <string name="theme_light">Ашық</string>
     <string name="theme_dark">Қараңғы</string>
     <string name="theme_system">Жүйеге сәйкес</string>
-    <string name="appearance_hint">Жайлы, жылы түстер. Тақырып бірден қолданылып, осы құрылғыда сақталады.</string>
+    <string name="appearance_hint">Безендіруді таңдаңыз. Таңдау осы құрылғыда сақталады.</string>
     <string name="language">Тіл</string>
     <string name="language_hint">Бұл таңдау тек TamaqAI-ға қатысты. Тағам атауларыңыз аударылмайды.</string>
     <string name="language_ru">Русский</string>

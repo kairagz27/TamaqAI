@@ -136,6 +136,7 @@
     <string name="weight_delete_title">Өлшемді жоясыз ба?</string>
     <string name="weight_delete_body">Бұл өлшем журнал мен графиктен жойылады.</string>
     <string name="weight_empty_title">Алғашқы өлшем</string>
+    <string name="chart_period_empty">Бұл кезеңде салмақ өлшенбеген.</string>
     <string name="weight_empty_body">Салмағыңызды килограммен енгізіңіз. Өлшемдер графигі осы жерде пайда болады.</string>
     <string name="days_7">7 күн</string>
     <string name="days_30">30 күн</string>

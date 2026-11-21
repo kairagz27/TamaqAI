@@ -24,6 +24,7 @@ STANDALONE_INSTRUMENTED_TESTS = {
         'themeAndLanguageStayInlineAndOnlyOneSectionExpands',
     },
     'com.tamaqai.ui.WeightChartAnimationTest': {
+        'oneCalorieDayHasDistinctWholeNumberTicksAndOneDate',
         'manualClockRevealsPartialThenCompleteCurve',
         'zeroDurationScaleCompletesWithoutChangingGlobalSettings',
     },

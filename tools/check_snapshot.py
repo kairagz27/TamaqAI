@@ -10,16 +10,18 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = 'docs/export/snapshot-manifest.json'
-# Reviewed synthetic offline demonstration. No wildcard media exemption.
-# Provenance and visual review: docs/screenshots/current-20261109/README.md.
-REVIEWED_VIDEO = ('docs/media/tamaqai-current-standalone.mp4',
-                  'c7eea2569be9ead7c9119b7e565c4a6477e123251b9d2590f6f7f930370a89b9')
+# Each recording went through separate synthetic-data and visual review.
+# See docs/screenshots/{current-20261109,studio}/README.md.
+REVIEWED_VIDEOS = {
+    ('docs/media/tamaqai-current-standalone.mp4', 'c7eea2569be9ead7c9119b7e565c4a6477e123251b9d2590f6f7f930370a89b9'),
+    ('docs/media/tamaqai-studio.mp4', '2e77d7e077be9791faa37946e05c9b9cc48d684a9a2bf66b5a474c03e8e8eefe'),
+}
 
 
 def artifact_allowed(name, digest):
     suffix = Path(name).suffix.lower()
     if suffix == '.mp4':
-        return (name, digest) == REVIEWED_VIDEO
+        return (name, digest) in REVIEWED_VIDEOS
     return suffix not in {'.apk', '.db', '.sqlite3', '.keystore'}
 
 

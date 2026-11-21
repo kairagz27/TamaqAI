@@ -35,8 +35,8 @@
     },
     {
       "path": ".github/workflows/verify.yml",
-      "sha256": "874aa7b4c9d36a5222743391c0aa08057fb90829df7eb99697e4b0481a11a268",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "80b7dfd27b9b7bc79f6d591d533c8ff230377d99d0d5626b75b0ee029c0f2e9d",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": ".gitignore",
@@ -55,8 +55,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e5f106958f37b7767b73f4345b11bb43d106cdfd720cf5b2d1921bce578bccf7",
-      "origin": "reviewed multi-day planning and shopping feature"
+      "sha256": "1cc3681b49c2b9f36e3a3792b5318655b28f5bf9a29d39d2bd1865ef79a34861",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -69,14 +69,19 @@
       "origin": "unchanged source blob"
     },
     {
+      "path": "README.en.md",
+      "sha256": "c56ef3221d97573911507a11f6631fad0d0eb2807684e08eca5d70c7f3105e03",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
       "path": "README.md",
-      "sha256": "4a5ed5fab4c63c326f2aea6e93c9fdfef8acde6c0d9056f24da4b414230f2041",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "01a1d7b5427ad5a49e714f97bcc3158860dc1cde35d8eca73c832a2491d119d0",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "README.ru.md",
-      "sha256": "8c67a1e8dafa6558d692fe71f6c2589bce969fea818b6d4e3745f53ed4e3fbac",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "a863ad35047fb8fbf3bdaa6d2d4a62849d1881b6febe85fd99f02f83c1a12f21",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "SECURITY.md",
@@ -220,8 +225,8 @@
     },
     {
       "path": "app/src/androidTest/java/com/tamaqai/ui/WeightChartAnimationTest.kt",
-      "sha256": "cfb62ecb73d5e6427406a94950e712e4f8e03ed581b8be5beab7488671ab6c14",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "69a57ff4f9e69f6714d0b45a11250f7ef0977f0eae86ff2c39d74f7b63dc7438",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/androidTestPlanningQa/java/com/tamaqai/ui/MealPlanningUiTest.kt",
@@ -235,8 +240,8 @@
     },
     {
       "path": "app/src/androidTestStandaloneDemo/java/com/tamaqai/ui/StandaloneDemoUiTest.kt",
-      "sha256": "46456915acfb9b1131e441e9a8d6c8507029c7900dca14296bb3e648caed2b2a",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "9496d7562dc0e9c2001b992f2df1eebccfb2fbdb1c4c7ee80f423e26a7265256",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/debug/AndroidManifest.xml",
@@ -350,8 +355,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/MainActivity.kt",
-      "sha256": "9a41f5d3b6166caf45a47b04b0f64670c80098a23e2a39c274b2f13ffc82a88f",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "329ec3f4562b64b518daa07d35d26ff1110a23d0e3bcb11ddc013ec9c86fbdf4",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/TamaqApplication.kt",
@@ -650,8 +655,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/AccountDrawer.kt",
-      "sha256": "fea4e06af8390239fc1cd0c434d8720fc73987fc4cd5734a1d8cf5b69075b814",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "e01c82fdd83367e43527f1392fd332427cc9e5de579a612b33ed1868a37168b2",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/CatalogReceipt.kt",
@@ -660,8 +665,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/DailyComponents.kt",
-      "sha256": "1847245c88a1e6d9334395d3a55b0350149c13f589370899560f65e8b0c3ac11",
-      "origin": "unchanged source blob"
+      "sha256": "1119d632ffa4ec298d30baa6f25d53ad28c116742eca78e96a9e984f4c68ac5b",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/DonutChart.kt",
@@ -675,8 +680,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/HomeOverview.kt",
-      "sha256": "9c38c9ceed3a51eabd473a4d1389fe992b696d4bd625d4685ffb1fdbb70da42c",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "db3de8af30560e6716b9ad22357959f0348ed4804f04f81e4ed8a264e699183e",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/IncompleteNutritionNotice.kt",
@@ -685,13 +690,13 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/MatteSurfaces.kt",
-      "sha256": "8bec9608d0fa170189bfd0f82ebb19cd16baa729210ab39fdce2642402723726",
-      "origin": "unchanged source blob"
+      "sha256": "dc5fddb0ae808acebba8272af1a17426c1f8f2b6e7f3feaf940c0520afd94d0f",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/PlanningHomePreview.kt",
-      "sha256": "2d18eebdf892165c5495e7b0d3439958d2be4f062872c7a8e3ce3a8de03928e2",
-      "origin": "reviewed multi-day planning and shopping feature"
+      "sha256": "c55302a09ba714db260c44218b450627ad140c1e827111bfaf37fdec5cdbdbae",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/ProfileAvatar.kt",
@@ -705,8 +710,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/components/WellnessComponents.kt",
-      "sha256": "11f59183d9e57337b6685c8c54ad4aab216a0f376ffd2e37456aef544ab9cfe3",
-      "origin": "unchanged source blob"
+      "sha256": "a314719d005b86ac9afd9ed8e15c9fdc6963eb4537c2729225f71db556e51dd0",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/AccountPanel.kt",
@@ -735,13 +740,13 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/HistoryScreen.kt",
-      "sha256": "1b04ecdc6c9ff1c5caeb612463cc25ca1bc6464335160cead1e619d33418ca68",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "8058397f5509a61bcdd3a0876ecf7292d12d9871f172e42c57a7fbc56e909f2e",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/HomeScreen.kt",
-      "sha256": "20681a9cc4faffc66834dc32486df7502df2e5762fa1234962bd70198bfab08e",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "d17ece838fa5ed24706ce881e9d4d1c5d07e6a482214ef3110dab823d725fe47",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/HomeViewModel.kt",
@@ -810,8 +815,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/ProgressScreen.kt",
-      "sha256": "ddc849599783037a7b28bf3b8dc73041e439a604982126c48fcf3777dd9d4886",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "594172e5f31780f4c6ec3673ef81bbf673d094864f25eec82a6e6251fbe48561",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/ScannerScreen.kt",
@@ -850,18 +855,23 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/theme/TamaqTheme.kt",
-      "sha256": "8b68e65588dea771301d61ac10b2067f6228f0e9b23799109c090a2571e6049a",
-      "origin": "unchanged source blob"
+      "sha256": "d76a9880b280e5fdb1f356241bb1fff57dca84641f8e7ab1aa87d52870318ed6",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/theme/WellnessTokens.kt",
-      "sha256": "b0f9f9d52075e46d935ad53a1f9eb9ce3eeb267b6fcb21ec852ca9960c3749c4",
-      "origin": "unchanged source blob"
+      "sha256": "da3d2ba53b31451b4dcd764836b265c6c8a60b8db8ac391528033fb1287f1d8f",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/drawable/ic_launcher.xml",
-      "sha256": "88d452ac6a834553cc40121307ea55d99c3b64bff022661466ae977b1e92665e",
-      "origin": "unchanged source blob"
+      "sha256": "d33ffe709328d6c8f3680bd2772c903b44619a48f79a31b9a098d84021138449",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_tamaq_mark.xml",
+      "sha256": "8e1d2ac590acb804a8d7762ab7b400c31c9e9d9a165de406ebecf4a330da19ac",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/font/bodoni_moda.ttf",
@@ -890,8 +900,8 @@
     },
     {
       "path": "app/src/main/res/values-kk/account_ui.xml",
-      "sha256": "78db1ccf843974b739c196e2786219a298d5f20da121bb617c2ea6a20f600962",
-      "origin": "unchanged source blob"
+      "sha256": "5f4836a56f0e67ae9c1ba644019ade461b1cf23a03c73fc039251c07690d9c9f",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-kk/catalog_integration.xml",
@@ -935,8 +945,8 @@
     },
     {
       "path": "app/src/main/res/values-kk/meal_planning.xml",
-      "sha256": "59584b435e77430dc9d96677fe3187975bc1b8f37b52eabe5a8d319836884f55",
-      "origin": "reviewed multi-day planning and shopping feature"
+      "sha256": "36e32d399fdedc8f4f7770bcefe7c8ecafb7777a744cbac608e641969a27aa44",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-kk/nutrition.xml",
@@ -960,8 +970,8 @@
     },
     {
       "path": "app/src/main/res/values-kk/presentation.xml",
-      "sha256": "1f01a2282cc716ff973f5de027dc58b6e20aa196d2b1e27a311499b25bbcad41",
-      "origin": "unchanged source blob"
+      "sha256": "881d7f8aae48546507f2bedee60a9004142fb615e889dbcf15fffd3a1e6184c0",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-kk/registration_errors.xml",
@@ -975,8 +985,8 @@
     },
     {
       "path": "app/src/main/res/values-kk/strings.xml",
-      "sha256": "d5b7f1e53795d083509f061f67eb76cce2491788d4b45890e19f972aeb7d0368",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "c89b0555ebee5e0fbec7a95129b8da9d42d8d34fe59a3eb7acbc7dc540100b43",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-night-v27/themes.xml",
@@ -985,8 +995,8 @@
     },
     {
       "path": "app/src/main/res/values-night/colors.xml",
-      "sha256": "9ac7001208a151bae58720db1cc853f93e3bf6cf4f0b0cfaeadc3cba62e168e3",
-      "origin": "unchanged source blob"
+      "sha256": "2fbc419372cad114039cb783bbc032d2fafcbeb61a3f9cf344482cb11275e68c",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-night/themes.xml",
@@ -1000,8 +1010,8 @@
     },
     {
       "path": "app/src/main/res/values-ru/account_ui.xml",
-      "sha256": "405be5bb73b36ee29f13ec0f679a8241833be614511f668a0160997a54dbe363",
-      "origin": "unchanged source blob"
+      "sha256": "2626396564689a87490e254586467605bd01fb9735ca06f9f74ef543c0926737",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-ru/catalog_integration.xml",
@@ -1045,8 +1055,8 @@
     },
     {
       "path": "app/src/main/res/values-ru/meal_planning.xml",
-      "sha256": "736ee830e13ad0d2e0050a0ffa69a591865a0ecc670ed80df064154e4bd576a6",
-      "origin": "reviewed multi-day planning and shopping feature"
+      "sha256": "8cfbb127d3e5305b6557e83960ed07146fb1b0c0706cdf2be0afec5e254cf22d",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-ru/nutrition.xml",
@@ -1070,8 +1080,8 @@
     },
     {
       "path": "app/src/main/res/values-ru/presentation.xml",
-      "sha256": "3530ad165a1e631375d5f4bf756176fc04a26a5457cf9fec11cfc3044c0b2a59",
-      "origin": "unchanged source blob"
+      "sha256": "be25ec49873efd347611f218ab58dcc2a6c9c84982ed4969a3c5d942fc904871",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-ru/registration_errors.xml",
@@ -1085,8 +1095,8 @@
     },
     {
       "path": "app/src/main/res/values-ru/strings.xml",
-      "sha256": "3687f81b6b3df62d03086ba15389a674807c1331675b56f2460f6dc096193d68",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "53f07bc81b4efbfbbb640127ed1121b480970960d10fa099c2082db73f941402",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values-v27/themes.xml",
@@ -1100,8 +1110,8 @@
     },
     {
       "path": "app/src/main/res/values/account_ui.xml",
-      "sha256": "dd166012369fb40fd89b29544e42df4f5de5be9c1b7a4f0efc2a0e7b98684926",
-      "origin": "unchanged source blob"
+      "sha256": "07d87bc71898b3fb15c1631c92db2f693d074df172b4acf79701c7bab5f8ba32",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values/catalog_integration.xml",
@@ -1120,8 +1130,8 @@
     },
     {
       "path": "app/src/main/res/values/colors.xml",
-      "sha256": "b4ac534b07a61e050e37455889268fc018f42163f75af4f02e25e7b1d36cd056",
-      "origin": "unchanged source blob"
+      "sha256": "41bacf7cd5a988c4afb41990114cb2617831e7d2b25c6ff4a6e70c95df8e0a34",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values/dark_design.xml",
@@ -1150,8 +1160,8 @@
     },
     {
       "path": "app/src/main/res/values/meal_planning.xml",
-      "sha256": "0c11822699f61dffbdd4b23a465accc09c3f97865670e559e15c3d17d16f324d",
-      "origin": "reviewed multi-day planning and shopping feature"
+      "sha256": "3b9c30f3d5d808883eaf32d71e8eafe7ebb759c1e1ffcb39a47d97c296ac2c3b",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values/nutrition.xml",
@@ -1175,8 +1185,8 @@
     },
     {
       "path": "app/src/main/res/values/presentation.xml",
-      "sha256": "986be0cd0fd9feeeb198e2edb3e1cbeee7f4a3449e263765dd57424840b80ff2",
-      "origin": "unchanged source blob"
+      "sha256": "e491bfa5741b7945d7fae4f07f49d68a3d7a866a93896313e92df2a3ff007667",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values/registration_errors.xml",
@@ -1190,8 +1200,8 @@
     },
     {
       "path": "app/src/main/res/values/strings.xml",
-      "sha256": "060ef7d149a9fb297154aa2997d1bfafbf17936c4101aeb7245722e2dd1a5536",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "ce5e19e521e680d9fb051911066f9960bc1a0f45235a70b718af07440865c8f1",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/main/res/values/themes.xml",
@@ -1370,8 +1380,8 @@
     },
     {
       "path": "app/src/test/java/com/tamaqai/ui/WellnessPaletteTest.kt",
-      "sha256": "b52dc3582385b021d530291c6ad5d77123e7973b369aae1fb1effd159f84c192",
-      "origin": "unchanged source blob"
+      "sha256": "d2d075205e6548dad4bac4f33dac8c526cf87453fb9c4d3a1b930ded8cbd77bf",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "app/src/testStandaloneDemo/java/com/tamaqai/data/standalone/OneTimeDemoSeedTest.kt",
@@ -1770,8 +1780,8 @@
     },
     {
       "path": "docs/CURRENT_DELIVERY.md",
-      "sha256": "0b0b3b5a454cc6d4afff412cceb9ebec0955013369f7189b387a1fe801119f72",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "f59c1be04d6e3e9ac0d7f60ef8f605a4aedf5996afb5eacf1ef20cddad405554",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "docs/DATA_SOURCES.md",
@@ -1810,8 +1820,8 @@
     },
     {
       "path": "docs/README.md",
-      "sha256": "56917ea4e3fba172cc762665fcd94eadfcb6db787f18c26bfba4ac628d683300",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "3dd8816ee6b54a4cb46fb82801c1d5ef45cdf8bcb71417af80fbaa2fbea82566",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "docs/RELEASE_NOTES.md",
@@ -1875,13 +1885,13 @@
     },
     {
       "path": "docs/design/presentation/assets-audit.json",
-      "sha256": "80cfff27ef0702ed8ad1d319448072712fa2a2919a3ba86e08581b342aa39027",
-      "origin": "reviewed generated locale audit: 683 strings"
+      "sha256": "eebc9242e82ad65902d616eb4e209eb80757c9a99b45bfddc23d64ccae457ba3",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "docs/design/presentation/verify_assets.py",
-      "sha256": "85b94c67012ba55fd4b976584c05347bea66ca02caeb918c9f48bfe648fb9a68",
-      "origin": "unchanged source blob"
+      "sha256": "f9e9f81dda4587091a35f563333b83882de34b1e7ce48801a42127ea3ed536af",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "docs/export/README.md",
@@ -1937,6 +1947,11 @@
       "path": "docs/media/tamaqai-current-standalone.mp4",
       "sha256": "c7eea2569be9ead7c9119b7e565c4a6477e123251b9d2590f6f7f930370a89b9",
       "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+    },
+    {
+      "path": "docs/media/tamaqai-studio.mp4",
+      "sha256": "2e77d7e077be9791faa37946e05c9b9cc48d684a9a2bf66b5a474c03e8e8eefe",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "docs/screenshots/current-20261109/README.md",
@@ -2244,6 +2259,56 @@
       "origin": "Added for standalone demo: reviewed source, test, licensed asset or documentation"
     },
     {
+      "path": "docs/screenshots/studio/README.md",
+      "sha256": "1a13b04119c07c302dd8ca9d99aa4966cf9b28913da16a6104aea80e8c70bb18",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/dashboard-wide.png",
+      "sha256": "8c155b384668b6880e15897b29f52b140727892553effc4505acc7c461e8cf1e",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/drawer-dark.png",
+      "sha256": "be334904f3d2f56673fc6d1196b8152b357421be36d12f9c124f8d5c8e97507c",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/editor-dark.png",
+      "sha256": "d2d9474e48e1e28b849d531df4e52bd485bf11c3f82b74cb6de364cd5363e436",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/history-dark.png",
+      "sha256": "046e37605cb46117662f36272ee996693847f41793d6d67768662253acea5811",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/home-dark.png",
+      "sha256": "40e4a77e38b94d0f32aa8cc8acf26ef0fc7fa3d112f039710ef6855d3dba557d",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/home-light.png",
+      "sha256": "f17cb9781731773533a32f1ec6a006d218f5b23497d528244fa46cce5582facd",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/portion-dark.png",
+      "sha256": "0496f5941c3541911ce09819ffbab8cf69dd9622f96268a7f476590f3eaea32d",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/profile-dark.png",
+      "sha256": "58c114306f7b71c04e42e646816ec2b5c88fd35fb740e787d5dadac4c041175d",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
+      "path": "docs/screenshots/studio/progress-dark.png",
+      "sha256": "080f25501b7026dab28ebbe97ef593b8e20e0bb2f09a43be0256665d45939f4f",
+      "origin": "reviewed adaptive dashboard and product presentation"
+    },
+    {
       "path": "gradle.properties",
       "sha256": "7b735630ee41726916138ed9ad702bd9b37ee2a70e641af1bd349c9b087a1fcd",
       "origin": "unchanged source blob"
@@ -2255,8 +2320,8 @@
     },
     {
       "path": "gradle/wrapper/gradle-wrapper.properties",
-      "sha256": "8907b6585023ed20cf7e11f8ea1a48f713259cd6e4687f0ea997980e6c69c5d0",
-      "origin": "unchanged source blob"
+      "sha256": "fcdb504671822092e222d7d69f33e12b3618f00d296dd3131526e1fc02ee8aa8",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "gradlew",
@@ -2285,23 +2350,23 @@
     },
     {
       "path": "tools/check_publication_docs.py",
-      "sha256": "9fe88ea161bbb1cf849a638654584313f5daf78f42f0f65701607492caf9bc27",
-      "origin": "unchanged source blob"
+      "sha256": "6c136a3f11f52cd13786bc5800dadaf62eb96efa95e00a7b88f9594ba9a37370",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "tools/check_readme.py",
-      "sha256": "d8e6788aafc23fc33d7ddd7dc6a0d01dbc8d6ce49756edebab470baa6a8d8c62",
-      "origin": "unchanged source blob"
+      "sha256": "5f1a229a58a8d3ac6be730e6c07a3203f75c790df3c136b306debd453aae87df",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "tools/check_snapshot.py",
-      "sha256": "69a34287e18d84e4d214d3ae6a8cec5aa8ac54bfbf6cbf0e5fe55a9aceca4b38",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "2d40868c1727213ca6b2bbad2a5a0aa81c8bc1750efb01d5fb56e00572805cad",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "tools/check_standalone.py",
-      "sha256": "84d99832971213feb985242e3facb30d5671c526620992bfc1f5247eeb411c64",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "df6b4d28298dcd4eafd7b988fa69cc638d45246d2f3831a6ccdf06caa4dcef20",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "tools/compare_warm_glass.py",
@@ -2320,8 +2385,8 @@
     },
     {
       "path": "tools/record_current_standalone.py",
-      "sha256": "34c54f1e10d5a256942e84df0d36dbb08d993e26bb69d2fb5997c4371d33267f",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "d8e1d127c6d4fd93e67b5e331a320f9a470064d656acbfec57b75dc0d26c3c2a",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "tools/record_portfolio_demo.py",
@@ -2355,8 +2420,8 @@
     },
     {
       "path": "tools/test_snapshot.py",
-      "sha256": "c77580745b710f1cdafaf146f3238eb859ac42950c28519a5d199c7e4c58c744",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "45abda5cc672f6facc7c3dd46a7995da65d3438252bc45064407db43cb9c899b",
+      "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
       "path": "tools/test_standalone_tools.py",

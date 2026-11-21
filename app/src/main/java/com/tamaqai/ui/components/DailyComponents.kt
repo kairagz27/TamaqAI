@@ -6,6 +6,9 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -28,7 +31,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.semantics
@@ -71,125 +73,141 @@ object Space { val page = WellnessSpace.page; val gap = WellnessSpace.gap; val s
     }
 }
 
-@Composable fun CaloriesCard(calories: Int, goal: Int? = null, onGoals: (() -> Unit)? = null, label: String? = null,onDetails:(()->Unit)?=null) {
+@OptIn(ExperimentalLayoutApi::class)
+@Composable fun CaloriesCard(
+    calories: Int,
+    goal: Int? = null,
+    onGoals: (() -> Unit)? = null,
+    label: String? = null,
+    onDetails: (() -> Unit)? = null,
+) {
     val target = goal?.takeIf { it > 0 }
-    val fontScale = LocalDensity.current.fontScale
-    WellnessCard(Modifier.fillMaxWidth().then(if(onDetails!=null) Modifier.clickable(role=Role.Button,onClick=onDetails) else Modifier),
-        contentPadding = WellnessSpace.gap, contentSpacing = WellnessSpace.compact) {
-        if(target == null && onGoals == null && onDetails == null) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CalorieBalanceRing(calories, null, label) }
-        } else BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val stacked = fontScale > 1.15f && maxWidth < 350.dp
-            if (stacked) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CalorieBalanceRing(calories, target, label)
-                    CalorieGoalSummary(calories, target, onGoals, onDetails, Modifier.fillMaxWidth(), horizontal = true)
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CalorieBalanceRing(calories, target, label)
-                    CalorieGoalSummary(calories, target, onGoals, onDetails, Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-/** Only the visual arc animates; the diary amount is always the exact current sum. */
-@Composable private fun CalorieBalanceRing(calories: Int, goal: Int?, label: String?) {
-    val progress = goal?.let { calories.toFloat() / it } ?: 0f
-    val animated by androidx.compose.animation.core.animateFloatAsState(progress.coerceIn(0f, 1f),
-        androidx.compose.animation.core.tween(WellnessMotion.indicator), label = "calorie arc")
-    val track = SecondarySurface
-    val accent = if(goal != null && calories > goal) WarningColor else FatColor
+    val accent = if (target != null && calories > target) WarningColor else AccentBrown
     val locale = com.tamaqai.ui.appLocale()
-    val formatted = remember(calories, locale) { java.text.NumberFormat.getIntegerInstance(locale).format(calories) }
-    val digits = formatted.length.coerceAtLeast(1)
-    val fontScale = LocalDensity.current.fontScale
-    // Even unusually large daily totals remain fully visible at 130% font size.
-    val numberSize = minOf(36f, 132f / (digits * .64f * fontScale)).sp
-    Box(Modifier.size(WellnessSpace.calorieRing), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize().testTag("calorie-progress").semantics {
-            progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
-        }) {
-            val stroke = WellnessSpace.calorieStroke.toPx()
-            val inset = stroke / 2 + 2.dp.toPx()
-            val arc = Size(size.width - inset * 2, size.height - inset * 2)
-            drawArc(track, -90f, 360f, false, Offset(inset, inset), arc,
-                style = Stroke(stroke, cap = StrokeCap.Round))
-            if(animated > 0f) drawArc(accent, -90f, 360f * animated, false, Offset(inset, inset), arc,
-                style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-        Column(Modifier.padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Icon(Icons.Outlined.LocalFireDepartment, null, Modifier.size(22.dp), tint = FatColor)
-            Text(formatted, Modifier.testTag("calorie-value"), style = MaterialTheme.typography.displaySmall.copy(
-                fontFamily = BodyFont, fontSize = numberSize, lineHeight = numberSize * 1.2f),
-                color = TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text(label ?: stringResource(R.string.eaten), style = MaterialTheme.typography.labelMedium,
-                color = TextSecondary)
-            Text(stringResource(R.string.calories_unit), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-        }
-    }
-}
-
-@Composable private fun CalorieGoalSummary(calories: Int, goal: Int?, onGoals: (() -> Unit)?,
-    onDetails: (() -> Unit)?, modifier: Modifier, horizontal: Boolean = false) {
-    Column(modifier, horizontalAlignment = if(horizontal) Alignment.CenterHorizontally else Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text(stringResource(if(goal != null) R.string.home_daily_goal else R.string.goal_not_set),
-            Modifier.testTag("calorie-goal"), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
-        if(goal != null) {
-            Text(stringResource(R.string.calories_value, goal), style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold, color = TextPrimary)
-            Text(stringResource(if(calories > goal) R.string.exceeded else R.string.remaining,
-                kotlin.math.abs(goal - calories)), Modifier.testTag("calorie-balance"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if(calories > goal) WarningColor else TextPrimary)
-        } else if(onGoals != null) {
-            WellnessTextButton(onGoals, Modifier.testTag("calorie-balance")) {
-                Text(stringResource(R.string.setup_goals), style = MaterialTheme.typography.labelLarge)
+    val amount = remember(calories, locale) { java.text.NumberFormat.getIntegerInstance(locale).format(calories) }
+    val glow = AccentBrown.copy(alpha = .15f)
+    Column(
+        Modifier.fillMaxWidth().matteSurface(emphasized = true)
+            .drawWithCache {
+                val light = Brush.radialGradient(
+                    colors = listOf(glow, Color.Transparent),
+                    center = Offset(size.width * .88f, size.height * .78f),
+                    radius = size.width * .53f,
+                )
+                onDrawBehind { drawRect(light) }
+            }
+            .then(if (onDetails != null) Modifier.clickable(role = Role.Button, onClick = onDetails) else Modifier)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(label ?: stringResource(R.string.calorie_total), Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+            if (onDetails != null) {
+                Row(Modifier.border(.75.dp, ControlOutline, CircleShape).padding(horizontal = 9.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.home_details), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Icon(Icons.Outlined.ChevronRight, null, Modifier.size(14.dp), tint = TextSecondary)
+                }
             }
         }
-        if(onDetails != null) Row(verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(stringResource(R.string.home_details), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-            Icon(Icons.Outlined.ChevronRight, null, Modifier.size(16.dp), tint = TextSecondary)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(amount, Modifier.testTag("calorie-value"), style = MaterialTheme.typography.displaySmall.copy(
+                    fontFamily = BodyFont, fontWeight = FontWeight.SemiBold), color = TextPrimary,
+                    softWrap = true)
+                Text(stringResource(R.string.calories_unit), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+            }
+            CalorieGauge(calories, target, accent)
+        }
+        if (onGoals != null || target != null) {
+            HorizontalDivider(color = BorderSoft, thickness = .75.dp)
+            if (target != null) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("${stringResource(R.string.home_daily_goal)} · ${stringResource(R.string.calories_value, target)}",
+                        Modifier.testTag("calorie-goal"), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text(stringResource(if (calories > target) R.string.exceeded else R.string.remaining,
+                        kotlin.math.abs(target - calories)), Modifier.testTag("calorie-balance"),
+                        style = MaterialTheme.typography.labelMedium, color = accent)
+                }
+            } else if (onGoals != null) {
+                FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.heightIn(min = 48.dp).testTag("calorie-goal"), contentAlignment = Alignment.CenterStart) {
+                        Text(stringResource(R.string.goal_not_set), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    }
+                    WellnessTextButton(onGoals, Modifier.testTag("calorie-balance")) {
+                        Text(stringResource(R.string.setup_goals), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
         }
     }
 }
 
-@Composable fun MacroCards(protein: Int, fat: Int, carbs: Int, goals: DailyGoals = DailyGoals(),onDetails:((Int)->Unit)?=null) {
+@Composable private fun CalorieGauge(calories: Int, target: Int?, accent: Color) {
+    val progress = target?.let { (calories.toFloat() / it).coerceIn(0f, 1f) }
+    val animated by androidx.compose.animation.core.animateFloatAsState(progress ?: 0f,
+        androidx.compose.animation.core.tween(WellnessMotion.indicator), label = "calorie arc")
+    val track = ChartTrack
+    Box(Modifier.size(62.dp), contentAlignment = Alignment.Center) {
+        if (progress != null) {
+            Canvas(Modifier.fillMaxSize().testTag("calorie-progress").semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
+            }) {
+                val stroke = 4.dp.toPx()
+                val inset = stroke / 2
+                val arc = Size(size.width - stroke, size.height - stroke)
+                drawArc(track, -90f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
+                if (animated > 0f) drawArc(accent, -90f, 360f * animated, false, Offset(inset, inset), arc,
+                    style = Stroke(stroke, cap = StrokeCap.Round))
+            }
+        }
+        Box(Modifier.size(44.dp).background(SecondarySurface, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.LocalFireDepartment, null, Modifier.size(24.dp), tint = accent)
+        }
+    }
+}
+
+@Composable fun MacroCards(protein: Int, fat: Int, carbs: Int, goals: DailyGoals = DailyGoals(), onDetails: ((Int) -> Unit)? = null) {
     val labels = listOf(R.string.protein, R.string.fat, R.string.carbs)
     val values = listOf(protein, fat, carbs)
-    val targets = listOf(goals.protein, goals.fat, goals.carbs).map {it?.takeIf {target -> target > 0}}
-    val indicators = listOf(ProteinColor, FatColor, CarbColor)
+    val targets = listOf(goals.protein, goals.fat, goals.carbs)
+    val colors = listOf(ProteinColor, FatColor, CarbColor)
     val icons = listOf(Icons.Outlined.EggAlt, Icons.Outlined.WaterDrop, Icons.Outlined.Grass)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        labels.forEachIndexed { index, label ->
-            val color = indicators[index]
-            val animated by androidx.compose.animation.core.animateFloatAsState(targets[index]?.let {(values[index].toFloat()/it).coerceIn(0f,1f)} ?: 0f,
-                androidx.compose.animation.core.tween(WellnessMotion.indicator),label="macro progress")
-            Column(Modifier.weight(1f).matteSurface(shape = RoundedCornerShape(WellnessSpace.macroCard))
-                .then(if(onDetails!=null) Modifier.clickable(role=Role.Button) {onDetails(index+1)} else Modifier)
-                .padding(horizontal = 10.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween) {
-                        Icon(icons[index], null, Modifier.size(22.dp), tint = color)
-                        if(onDetails != null) Icon(Icons.Outlined.ChevronRight, null, Modifier.size(16.dp), tint = TextSecondary)
-                    }
-                    Text(stringResource(label), Modifier.heightIn(min = 37.dp), style = MaterialTheme.typography.labelMedium,
-                        color = TextSecondary, maxLines = 2)
-                    Text(stringResource(R.string.grams, values[index]), style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                    targets[index]?.let { target ->
-                        Text(stringResource(R.string.macro_goal, target), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                        LinearProgressIndicator(progress = { animated },
-                            color = color, trackColor = ChartTrack,
-                            modifier = Modifier.fillMaxWidth().height(4.dp), drawStopIndicator = {})
-                    } ?: Text(stringResource(R.string.home_macro_no_goal), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = maxWidth < (222 * fontScale).dp
+        @Composable fun tile(index: Int, modifier: Modifier) {
+            val target = targets[index]?.takeIf { it > 0 }
+            val progress = target?.let { (values[index].toFloat() / it).coerceIn(0f, 1f) }
+            val animated by androidx.compose.animation.core.animateFloatAsState(progress ?: 0f,
+                androidx.compose.animation.core.tween(WellnessMotion.indicator), label = "macro progress")
+            Column(modifier.matteSurface(shape = RoundedCornerShape(WellnessSpace.macroCard))
+                .then(if (onDetails != null) Modifier.clickable(role = Role.Button) { onDetails(index + 1) } else Modifier)
+                .padding(horizontal = 10.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Icon(icons[index], null, Modifier.size(17.dp), tint = colors[index])
+                    if (onDetails != null) Icon(Icons.Outlined.ChevronRight, null, Modifier.size(14.dp), tint = TextSecondary)
+                }
+                Text(stringResource(labels[index]), style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text(stringResource(R.string.grams, values[index]), style = MaterialTheme.typography.titleLarge.copy(fontFamily = BodyFont),
+                    fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Spacer(Modifier.weight(1f, fill = false))
+                if (target != null) {
+                    Text(stringResource(R.string.macro_goal, target), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    LinearProgressIndicator(progress = { animated }, color = colors[index], trackColor = ChartTrack,
+                        modifier = Modifier.fillMaxWidth().height(3.dp), drawStopIndicator = {})
+                } else Text(stringResource(R.string.home_macro_no_goal), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+            }
+        }
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                labels.indices.forEach { tile(it, Modifier.fillMaxWidth()) }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                labels.indices.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
     }
@@ -214,7 +232,8 @@ fun dateLabel(date: LocalDate) = date.format(DateTimeFormatter.ofPattern(
 @Composable fun DateSelector(date: LocalDate, onDate: (LocalDate) -> Unit) {
     var calendar by remember { mutableStateOf(false) }
     val openCalendar = stringResource(R.string.calendar)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().matteSurface(shape = RoundedCornerShape(WellnessSpace.control)),
+        verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onDate(date.minusDays(1)) }) { Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.previous_day)) }
             WellnessTextButton(onClick = { calendar = true }, modifier = Modifier.weight(1f)
                 .semantics { contentDescription = dateLabel(date) + ". " + openCalendar }) {
@@ -222,7 +241,7 @@ fun dateLabel(date: LocalDate) = date.format(DateTimeFormatter.ofPattern(
                     Modifier.weight(1f, fill = false), color = TextPrimary, style = MaterialTheme.typography.labelLarge,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Spacer(Modifier.width(6.dp))
-                Icon(Icons.Outlined.ExpandMore, stringResource(R.string.calendar), Modifier.size(18.dp))
+                Icon(Icons.Outlined.ExpandMore, null, Modifier.size(16.dp))
             }
             IconButton(onClick = { onDate(date.plusDays(1)) }) { Icon(Icons.Outlined.ChevronRight, stringResource(R.string.next_day)) }
     }
