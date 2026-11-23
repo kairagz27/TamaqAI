@@ -35,8 +35,8 @@
     },
     {
       "path": ".github/workflows/verify.yml",
-      "sha256": "80b7dfd27b9b7bc79f6d591d533c8ff230377d99d0d5626b75b0ee029c0f2e9d",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "4b8355adbe310ecd140e523c7c9b76838079cf8d121941c2fe523e99108c68d3",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": ".gitignore",
@@ -55,8 +55,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1cc3681b49c2b9f36e3a3792b5318655b28f5bf9a29d39d2bd1865ef79a34861",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "e8ae5f2d58c4ed0c2fc6f12d90723c4a24cebd15248e3a1d2e1a27c74425007a",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -70,13 +70,13 @@
     },
     {
       "path": "README.en.md",
-      "sha256": "c56ef3221d97573911507a11f6631fad0d0eb2807684e08eca5d70c7f3105e03",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "52118f5610bfbdb0749a0fd4dc8e83acb4eb85ef41da9624f1f0fe9eac754e14",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "README.md",
-      "sha256": "01a1d7b5427ad5a49e714f97bcc3158860dc1cde35d8eca73c832a2491d119d0",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "c97700cfc8747573e0eaf36e59d816bba933407cb49496f8718f71e123822a83",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "README.ru.md",
@@ -160,13 +160,13 @@
     },
     {
       "path": "app/src/androidTest/java/com/tamaqai/data/DiaryPersistenceTest.kt",
-      "sha256": "60df177ad1fe67bd7afbda0da0ca3d426f84d68b29980a9dc8c5aa0bf35ad0a0",
-      "origin": "unchanged source blob"
+      "sha256": "6897902e1f5f1dbc20696ad3253ff2a232f1f8230f788e8a616760a91e2450f2",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/androidTest/java/com/tamaqai/data/LocalHttpPhotoFlowTest.kt",
-      "sha256": "bd9878fcd2137afc84111eb9056cf84af3e91c8636818882965492ec88ac5ef1",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "a64370c98e2805742e805c8a2e43a639bc596a8874256537268ba615b660b536",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/androidTest/java/com/tamaqai/data/MealPlanningPersistenceTest.kt",
@@ -199,19 +199,29 @@
       "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
     },
     {
+      "path": "app/src/androidTest/java/com/tamaqai/ui/HistoryCalendarLayoutTest.kt",
+      "sha256": "6c5288b99f8e9d5840892f54f3f339a309fd678ead9f7d544f43ce0885b4a6cf",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
+    },
+    {
+      "path": "app/src/androidTest/java/com/tamaqai/ui/MealSourceNavigationTest.kt",
+      "sha256": "999acbda4f4e07c818dc7296f16a917abaea4e0ec4d201a2fc2a01d8024c7a9e",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
+    },
+    {
       "path": "app/src/androidTest/java/com/tamaqai/ui/PlanningViewModelRecoveryTest.kt",
       "sha256": "31d1a9986831c68ae71c8319ae12d12b1ef65c34850bf8b21b7642837e2f7203",
       "origin": "reviewed multi-day planning and shopping feature"
     },
     {
       "path": "app/src/androidTest/java/com/tamaqai/ui/PortfolioDemoTest.kt",
-      "sha256": "f3e19c3b41c8c12bbf85bbbe3f8f73689d455fc93f98f68621d49ca99ef9bfb8",
-      "origin": "unchanged source blob"
+      "sha256": "232629516a97fd186e77ce50a081fda7462e7e064564ba34b598913b2966ab19",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/androidTest/java/com/tamaqai/ui/PortfolioNavigationTest.kt",
-      "sha256": "28d135c16e86de9a7daf0723d8740cbef4280d36e88bc19732c18cc962483fee",
-      "origin": "unchanged source blob"
+      "sha256": "fdc78bdd50be9d50d11ab049bab10ba5c3d96d5e0706aef4818ac27cae249e4f",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/androidTest/java/com/tamaqai/ui/PortfolioRestartTest.kt",
@@ -235,13 +245,13 @@
     },
     {
       "path": "app/src/androidTestStandaloneDemo/java/com/tamaqai/data/StandaloneDemoPersistenceTest.kt",
-      "sha256": "f7e1ba2d405f5da0fe0b259eb09c9dac9b6bcd43495388ef17b226a0d3dcf0f1",
-      "origin": "Added for standalone demo: reviewed source, test, licensed asset or documentation"
+      "sha256": "cf76afd1a7846d5872c4afd632b4648eff078c55592c652353e9c3c38edfb4bd",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/androidTestStandaloneDemo/java/com/tamaqai/ui/StandaloneDemoUiTest.kt",
-      "sha256": "9496d7562dc0e9c2001b992f2df1eebccfb2fbdb1c4c7ee80f423e26a7265256",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "01fc2df052ab6d3b98bafa1c48fe61d0309f362d7f5a3e90084cb8789ce90a50",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/debug/AndroidManifest.xml",
@@ -355,8 +365,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/MainActivity.kt",
-      "sha256": "329ec3f4562b64b518daa07d35d26ff1110a23d0e3bcb11ddc013ec9c86fbdf4",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "98e46e5caa625af9b173d1d29cf0fb45a3412700a86787db757e4230d6a596a2",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/TamaqApplication.kt",
@@ -530,8 +540,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/data/standalone/StandaloneDemoController.kt",
-      "sha256": "601d30f1dfd97d5bd48a2544aa8cc0144e73c015dba75fd7b7ecd1e79a2c5d2b",
-      "origin": "Added for standalone demo: reviewed source, test, licensed asset or documentation"
+      "sha256": "084dcaa7ab36a261e5b7bb64d6c26c88b8580af25d4e7821697207d5686c9c21",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/domain/model/AnalysisResult.kt",
@@ -545,8 +555,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/domain/model/DailyModels.kt",
-      "sha256": "5da1cd7e351e6a920972c8b6723fb3c4a510e08abc4264b3fba392645dd28fc2",
-      "origin": "unchanged source blob"
+      "sha256": "dc3a7215be72149b073b139294f0c2252e391ff5f173354ba58d5b4f68366b60",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/domain/model/Meal.kt",
@@ -730,28 +740,33 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/DailyViewModel.kt",
-      "sha256": "b00e2b6f8e1e3736e2604df6827ef5503731f90519d1c9c9a79ea2d1ca7db738",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "ce7e01502e3a79d99213376ff81d7bee2344e7e6a0b3eaec466dea805de8f9ff",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
+    },
+    {
+      "path": "app/src/main/java/com/tamaqai/ui/screens/DiarySections.kt",
+      "sha256": "7995cd4841fe4f4e195abbb3e2db40d308a2a187a3882a656ae20ed285088bea",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/FavoritesScreen.kt",
-      "sha256": "ed839b25a9260d3648a67e3a8e24c4f6bd70a1e917f59caab9821b9316e0ec2b",
-      "origin": "unchanged source blob"
+      "sha256": "a7cccdd7b9f66861ff680c686d823a8541c76931f3466332d9dda293c3174c4f",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/HistoryScreen.kt",
-      "sha256": "8058397f5509a61bcdd3a0876ecf7292d12d9871f172e42c57a7fbc56e909f2e",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "f1e7e8b2019bbd12dee21ff0e8e0cf97b155122d5803c9ef424bed7c84caaf7d",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/HomeScreen.kt",
-      "sha256": "d17ece838fa5ed24706ce881e9d4d1c5d07e6a482214ef3110dab823d725fe47",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "e633f7cccd6c01dcacf7e463106e8787c85546c773a473d9fb6ab2cbe16dfbd9",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/HomeViewModel.kt",
-      "sha256": "5df854f4b885574ef1ae4bcc756d60b6630e85550371672428abcff09e831a44",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "166dbf13d3860275232ed0d570da30c9ad462a938f6e5da9765294f06f05230d",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/Labels.kt",
@@ -760,13 +775,13 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/MealEditorScreen.kt",
-      "sha256": "80b07671bc08ed4b7442668a9bda6b80bbce812d8ec617dbd497b8b70e20edf0",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "1ae7a1beeef7d0442462bd4c13a36379885db45baf31257b3aadcc87d1e50061",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/MealEditorViewModel.kt",
-      "sha256": "d93f2ddd3ab41940e023282b65334f34177a8eeb5dd52a4617fe17925db5b8e9",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "e3e9e2e93b6597292eda4ff917eb0ddd218f3e4a3aa48c6534d83b04ee451a27",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/MealPlanningScreen.kt",
@@ -820,8 +835,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/ScannerScreen.kt",
-      "sha256": "e34d379e71ec9680e2adcc8425094c4c35df1aadf04185954d8c6e9641037a0e",
-      "origin": "unchanged source blob"
+      "sha256": "0aa2fdd81dea2a1cf244971b14912bdcef11cfaa7f61ff52850e9c7ca8af92ad",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/ScannerState.kt",
@@ -830,8 +845,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/ScannerViewModel.kt",
-      "sha256": "21aea08c80d0a937cd204232417caf9551dcdaa3e9185638fff265c3f347a07a",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "678e184b20db536a3bb8aa7aece13345e8d075ac1d49e19438452ea9c9b07d09",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/ShoppingListScreen.kt",
@@ -840,8 +855,8 @@
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/StandaloneScreens.kt",
-      "sha256": "7a80ff599a19d690066e57d65a35a0c937ebd959e43c9f57faffc21cc3461584",
-      "origin": "Added for standalone demo: reviewed source, test, licensed asset or documentation"
+      "sha256": "b249067b3122733b9cd902f5fe1a3124e3cdbcc807dfcb7b879993a67d599fdb",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/java/com/tamaqai/ui/screens/StartScreen.kt",
@@ -985,8 +1000,8 @@
     },
     {
       "path": "app/src/main/res/values-kk/strings.xml",
-      "sha256": "c89b0555ebee5e0fbec7a95129b8da9d42d8d34fe59a3eb7acbc7dc540100b43",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "ea2e725c8882fb3ea641310e5f6a9ca40d7225603afcf99a166ca8d9972b0f77",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/res/values-night-v27/themes.xml",
@@ -1095,8 +1110,8 @@
     },
     {
       "path": "app/src/main/res/values-ru/strings.xml",
-      "sha256": "53f07bc81b4efbfbbb640127ed1121b480970960d10fa099c2082db73f941402",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "3cce068fb0db50e238d6e8295ececa735365ac88ba42b8e9f84edffe1a809493",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/res/values-v27/themes.xml",
@@ -1200,8 +1215,8 @@
     },
     {
       "path": "app/src/main/res/values/strings.xml",
-      "sha256": "ce5e19e521e680d9fb051911066f9960bc1a0f45235a70b718af07440865c8f1",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "2376071e36f68c1b0b864fc91a036bb4de2cf11b7c48f6ba237e5bb9a70f3019",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/main/res/values/themes.xml",
@@ -1305,8 +1320,8 @@
     },
     {
       "path": "app/src/test/java/com/tamaqai/domain/DailyProductTest.kt",
-      "sha256": "8c26d37a6e0305618887c67649a2ce4ef3d71bc515dfad23cdbc5a730a5560c2",
-      "origin": "unchanged source blob"
+      "sha256": "8039b92b2df5b2eae8e94990b12eff7fe4222780af4bd270c4023621049316bf",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/test/java/com/tamaqai/domain/DiaryTest.kt",
@@ -1334,9 +1349,14 @@
       "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
     },
     {
+      "path": "app/src/test/java/com/tamaqai/ui/DiarySectionsTest.kt",
+      "sha256": "471c15980c3c38f5ab712843a06029e1e6767051305eb2561c34a229e4a6677b",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
+    },
+    {
       "path": "app/src/test/java/com/tamaqai/ui/HomeCatalogTotalsTest.kt",
-      "sha256": "546a5bf6d92bc3127473ff5ad2594f28a03db3a2894828603bff0c246628a486",
-      "origin": "unchanged source blob"
+      "sha256": "d0f46b530fac304b6b42ffdd49c9ad90decbd943e71dcc73162d99f94f1f0167",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/test/java/com/tamaqai/ui/HomeReadRecoveryTest.kt",
@@ -1345,13 +1365,13 @@
     },
     {
       "path": "app/src/test/java/com/tamaqai/ui/MealEditorTest.kt",
-      "sha256": "93552527cfdfaf1f25fcc0231cb0bc12b7f7a32f33b4e0b50bb91687f46ee980",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "21e0ee10842991d19ec0edd42ece32040793724449cf4a53f91ae004257368ad",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/test/java/com/tamaqai/ui/PhotoOwnershipTest.kt",
-      "sha256": "f3fdb5baf92e46d63333cd67b97af0d6cda5014d60f87e634113335faec56b1d",
-      "origin": "reviewed November 2026 app, tests and synthetic portfolio update"
+      "sha256": "8e3503e0f6818b40ff91452dd42177dd6a50fd367690e734c5e41cdc9af33996",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "app/src/test/java/com/tamaqai/ui/PlanningWorkspaceRecoveryTest.kt",
@@ -1885,8 +1905,8 @@
     },
     {
       "path": "docs/design/presentation/assets-audit.json",
-      "sha256": "eebc9242e82ad65902d616eb4e209eb80757c9a99b45bfddc23d64ccae457ba3",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "d81f3093f067b3f682d33a52de574c75fcf5d7f67cde07114a9e9d9a51065164",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/design/presentation/verify_assets.py",
@@ -1950,8 +1970,8 @@
     },
     {
       "path": "docs/media/tamaqai-studio.mp4",
-      "sha256": "2e77d7e077be9791faa37946e05c9b9cc48d684a9a2bf66b5a474c03e8e8eefe",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "a7963839b400d70be6dde68b4d1943359fe7b347358ae5a86d577db3fd663c20",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/current-20261109/README.md",
@@ -2260,53 +2280,63 @@
     },
     {
       "path": "docs/screenshots/studio/README.md",
-      "sha256": "1a13b04119c07c302dd8ca9d99aa4966cf9b28913da16a6104aea80e8c70bb18",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "baf78215be2a94106d7dc3078711b9a4e2e8dc042a404e01218ff38e816df705",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
+    },
+    {
+      "path": "docs/screenshots/studio/breakfast-open-dark.png",
+      "sha256": "3136fe978f79837d767098e1ea4fe88799b75e74030158d57183ac36af91af4c",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
+    },
+    {
+      "path": "docs/screenshots/studio/daily-groups-dark.png",
+      "sha256": "cb0348298e215a7873822c11eeb276ede02927a0fde2af0122c9d489282994bf",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/dashboard-wide.png",
-      "sha256": "8c155b384668b6880e15897b29f52b140727892553effc4505acc7c461e8cf1e",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "a9417a4d3d5dc08d7d2095da306ce368a4c39e4f451558461786009d866317a5",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/drawer-dark.png",
-      "sha256": "be334904f3d2f56673fc6d1196b8152b357421be36d12f9c124f8d5c8e97507c",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "24423e7ac1dcbc7e570e18e3f3bc6e6128fbe5d81aea2d817f834646345b252c",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/editor-dark.png",
-      "sha256": "d2d9474e48e1e28b849d531df4e52bd485bf11c3f82b74cb6de364cd5363e436",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "c80abe9cfb74acd9689c47edd5595db301179f6069d0b1bf8d2ab1a12d7dc1a7",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/history-dark.png",
-      "sha256": "046e37605cb46117662f36272ee996693847f41793d6d67768662253acea5811",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "fe6c42444eb8c349ea9b96bd62b8b291f8504f7e143c072d52f14e848e06fc7a",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/home-dark.png",
-      "sha256": "40e4a77e38b94d0f32aa8cc8acf26ef0fc7fa3d112f039710ef6855d3dba557d",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "4dbde8c683822483eb206bb087a8842cb4ef2591409cbcdcd06345cadc4c0e05",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/home-light.png",
-      "sha256": "f17cb9781731773533a32f1ec6a006d218f5b23497d528244fa46cce5582facd",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "5ecaa7768def79ade6940cde79dd4bfc9c7fa843516da6867c1819723eb22b61",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/portion-dark.png",
-      "sha256": "0496f5941c3541911ce09819ffbab8cf69dd9622f96268a7f476590f3eaea32d",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "85e2a37b4729464834e222ff2bffac081b55996b417694853eb092cfc7058544",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/profile-dark.png",
-      "sha256": "58c114306f7b71c04e42e646816ec2b5c88fd35fb740e787d5dadac4c041175d",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "b0eb080577fb53accf7328ca96535684b7964e50e61e1782489f0ac26422c629",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "docs/screenshots/studio/progress-dark.png",
-      "sha256": "080f25501b7026dab28ebbe97ef593b8e20e0bb2f09a43be0256665d45939f4f",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "3222f0b19d048bbc964cf5c1a13b785ed596b36f52b1ff214d63e8761f226daa",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "gradle.properties",
@@ -2360,13 +2390,13 @@
     },
     {
       "path": "tools/check_snapshot.py",
-      "sha256": "2d40868c1727213ca6b2bbad2a5a0aa81c8bc1750efb01d5fb56e00572805cad",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "df7ae4627388cd990493dcf686daf74e67e47613105f39fb98d4c580227acb9e",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "tools/check_standalone.py",
-      "sha256": "df6b4d28298dcd4eafd7b988fa69cc638d45246d2f3831a6ccdf06caa4dcef20",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "c28b8ac777f850ef87733c1bac53a60cbe981624ca7e3df5219aefb2a938cade",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "tools/compare_warm_glass.py",
@@ -2385,8 +2415,8 @@
     },
     {
       "path": "tools/record_current_standalone.py",
-      "sha256": "d8e1d127c6d4fd93e67b5e331a320f9a470064d656acbfec57b75dc0d26c3c2a",
-      "origin": "reviewed adaptive dashboard and product presentation"
+      "sha256": "f0908880c91df4263e34d3cab4fa0e83dee7da406e7e64dd968062e6f48a46f8",
+      "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "tools/record_portfolio_demo.py",

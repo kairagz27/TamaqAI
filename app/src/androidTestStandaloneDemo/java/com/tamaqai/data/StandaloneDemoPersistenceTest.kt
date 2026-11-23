@@ -13,6 +13,7 @@ import com.tamaqai.data.local.UserSettings
 import com.tamaqai.data.repository.MealRepositoryImpl
 import com.tamaqai.data.standalone.*
 import com.tamaqai.domain.model.MealStatus
+import com.tamaqai.domain.model.MealType
 import com.tamaqai.domain.model.NutritionSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -87,15 +88,17 @@ class StandaloneDemoPersistenceTest {
     @Test fun builtInPhotoUsesMatchingResultAndDoubleConfirmationCreatesOneEntry() = runBlocking {
         controller.initialize()
         val sample = controller.samples().single()
-        val uid = controller.createSample(sample.id, LocalDate.now(clock))
+        val uid = controller.createSample(sample.id, LocalDate.now(clock), MealType.Breakfast)
         val draft = requireNotNull(diary.getMeal(uid))
         assertEquals(MealStatus.NeedsReview, draft.status)
         assertEquals(NutritionSource.Demo, draft.source)
+        assertEquals(MealType.Breakfast, draft.mealType)
         assertEquals(4, draft.details.components.size)
         assertEquals(237, draft.nutrition.calories)
         assertEquals("LOCAL-PREPARED-EXAMPLE", draft.details.model)
         diary.confirm(draft)
         diary.confirm(draft)
+        assertEquals(MealType.Breakfast, requireNotNull(diary.getMeal(uid)).mealType)
         assertEquals(7, diary.getAllMeals().first().size)
         try {
             controller.analysis.analyzePhoto(byteArrayOf(1, 2, 3), "arbitrary", "")

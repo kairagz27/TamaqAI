@@ -22,12 +22,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tamaqai.R
+import com.tamaqai.domain.model.MealType
+import java.time.LocalDate
 import com.tamaqai.ui.components.*
 import java.io.File
 import kotlinx.coroutines.*
 
 @Composable fun ScannerScreen(scannerViewModel: ScannerViewModel, onClose: () -> Unit, onGallery: () -> Unit,
-    onPermissionChanged: (Boolean) -> Unit = {}, barcode: Boolean = false, onBarcode: (String) -> Unit = {}) {
+    onPermissionChanged: (Boolean) -> Unit = {}, barcode: Boolean = false, onBarcode: (String) -> Unit = {},
+    day: LocalDate = LocalDate.now(), mealType: MealType = MealType.Other) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     var permission by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
@@ -53,7 +56,7 @@ import kotlinx.coroutines.*
                 controller.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), ContextCompat.getMainExecutor(context),
                     object : ImageCapture.OnImageSavedCallback {
                         override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                            if(!barcode) scannerViewModel.analyzePhotoFile(file)
+                            if(!barcode) scannerViewModel.analyzePhotoFile(file, day, mealType)
                             else scope.launch {
                                 try {
                                     val code=withContext(Dispatchers.Default) {

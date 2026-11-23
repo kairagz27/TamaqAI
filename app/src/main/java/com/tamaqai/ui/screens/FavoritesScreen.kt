@@ -18,7 +18,7 @@ import com.tamaqai.ui.components.*
 import java.time.LocalDate
 
 @Composable fun FavoritesScreen(vm: DailyViewModel, photos: PhotoStore, date: LocalDate,
-    open: (String) -> Unit, back: () -> Unit) {
+    open: (String) -> Unit, back: () -> Unit, chosenType: MealType? = null) {
     val state by vm.state.collectAsStateWithLifecycle()
     var delete by remember { mutableStateOf<FavoriteMeal?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -43,7 +43,7 @@ import java.time.LocalDate
                 MacroSummary(favorite.nutrition)
                 Text(favorite.source.label(), style = MaterialTheme.typography.labelSmall)
                 Text(stringResource(R.string.repeat_hint), style = MaterialTheme.typography.bodySmall)
-                PrimaryButton(stringResource(R.string.use_favorite), { vm.useFavorite(favorite, date, open) }, enabled = !state.busy)
+                PrimaryButton(stringResource(R.string.use_favorite), { vm.useFavorite(favorite, date, open, chosenType) }, enabled = !state.busy)
                 WellnessTextButton(onClick = { delete = favorite }, enabled = !state.busy) { Text(stringResource(R.string.remove_favorite)) }
             }
         }

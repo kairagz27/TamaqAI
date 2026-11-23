@@ -48,6 +48,9 @@ class StandaloneDemoUiTest {
     private fun awaitHome() = compose.waitUntil(15_000) {
         compose.onAllNodesWithTag("root-screen-home").fetchSemanticsNodes().isNotEmpty()
     }
+    private fun awaitRevealed(uid: String) = compose.waitUntil(10_000) {
+        compose.onAllNodesWithTag("grouped-meal-$uid").fetchSemanticsNodes().isNotEmpty()
+    }
     private fun guardAndReset() {
         check(BuildConfig.APPLICATION_ID == "com.tamaqai.standalone")
         check(BuildConfig.BACKEND_URL.isEmpty())
@@ -193,6 +196,7 @@ class StandaloneDemoUiTest {
         assertEquals(1, confirmed().count { it.uid == uid })
         assertEquals(initial.size + 1, confirmed().size)
         phase = "home-calorie-total"
+        awaitRevealed(uid)
         top()
         val todayCalories = confirmed().filter { DiaryTotals.dateOf(it) == LocalDate.now() }.sumOf { it.nutrition.calories }
         val formattedCalories = NumberFormat.getIntegerInstance(compose.activity.resources.configuration.locales[0]).format(todayCalories)
@@ -226,7 +230,7 @@ class StandaloneDemoUiTest {
         field(R.string.calorie_goal_label, "2300"); hideKeyboard(); click(R.string.save)
         compose.waitUntil(5_000) { container.settings.onDate(LocalDate.now()).calories == 2300 }
         shot("goals-local"); back()
-        click(R.string.meal_plan); shot("plan-local")
+        click(R.string.meal_plan); click(R.string.mp_legacy_plans); shot("plan-local")
         val planned = container.plans.plans.value.single()
         val beforePlan = confirmed().size
         assertEquals(6, beforePlan)
@@ -239,7 +243,7 @@ class StandaloneDemoUiTest {
         compose.waitUntil(5_000) { confirmed().any { it.uid == planUid } }
         assertEquals(1, confirmed().count { it.uid == planUid })
         assertEquals(beforePlan + 1, confirmed().size)
-        back(); click(R.string.today)
+        back(); back(); click(R.string.today)
         find(hasContentDescription(text(R.string.add)) and hasClickAction()).apricotClick()
         click(R.string.catalog_product_option)
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("catalog_search").fetchSemanticsNodes().isNotEmpty() }
@@ -254,7 +258,8 @@ class StandaloneDemoUiTest {
         compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.catalog_calculated_title)).fetchSemanticsNodes().isNotEmpty() }
         clickTag("catalog_confirm")
         compose.waitUntil(10_000) { meals().any { it.status != MealStatus.Confirmed && it.details.catalogSnapshot != null } }
-        click(R.string.save_meal); awaitHome()
+        val catalogUid = meals().single { it.status != MealStatus.Confirmed && it.details.catalogSnapshot != null }.uid
+        click(R.string.save_meal); awaitHome(); awaitRevealed(catalogUid)
         assertEquals(beforePlan + 2, confirmed().size)
         clickTag("manual-food"); field(R.string.name, "Demo manual bowl"); click(R.string.add_component)
         find(hasSetTextAction() and hasText(compose.activity.getString(R.string.component_number, 1))).performTextReplacement("Demo ingredient")
@@ -265,11 +270,14 @@ class StandaloneDemoUiTest {
         hideKeyboard(); shot("manual-local"); click(R.string.save_meal); awaitHome()
         compose.waitUntil(5_000) { confirmed().any { it.nutrition.name == "Demo manual bowl" && it.nutrition.calories == 100 } }
         assertEquals(beforePlan + 3, confirmed().size)
+        val manualUid = confirmed().single { it.nutrition.name == "Demo manual bowl" }.uid
+        awaitRevealed(manualUid)
         find(hasText("Demo manual bowl") and hasClickAction()).apricotClick()
         find(hasContentDescription(text(R.string.eaten_portion) + ": " + text(R.string.portion_quarter))).apricotClick()
         click(R.string.save_meal); awaitHome()
         compose.waitUntil(5_000) { confirmed().any { it.nutrition.name == "Demo manual bowl" && it.nutrition.calories == 25 } }
         assertEquals(beforePlan + 3, confirmed().size)
+        awaitRevealed(manualUid)
         find(hasText("Demo manual bowl") and hasClickAction()).apricotClick()
         click(R.string.meal_delete_title)
         find(hasText(text(R.string.delete)) and hasClickAction() and hasAnyAncestor(isDialog())).apricotClick()
@@ -369,13 +377,21 @@ class StandaloneDemoUiTest {
             compose.waitUntil(20_000) { signal.exists() }
             check(signal.delete())
         }
+        val initial = confirmed().map { it.uid }.toSet()
         shot("home-dark")
-        clickTag("scan-food"); clickTag("standalone-sample-salad")
+        find(hasContentDescription(text(R.string.add)) and hasClickAction()).apricotClick()
+        clickTag("meal-type-Lunch")
+        compose.onNodeWithTag("meal-type-Lunch").assertIsSelected()
+        clickTag("add-sheet-example"); clickTag("standalone-sample-salad")
         find(hasText(text(R.string.review_title))).assertIsDisplayed()
         compose.waitUntil(10_000) {
             compose.onAllNodesWithContentDescription(text(R.string.photo)).fetchSemanticsNodes().isNotEmpty()
         }
+        val draft = meals().single { it.uid !in initial }
+        assertEquals(MealType.Lunch, draft.mealType)
+        compose.onNodeWithTag("editor-save-floating").assertIsDisplayed()
         shot("editor-dark")
+        clickTag("meal-type-Breakfast")
         val half = text(R.string.portion_half)
         val portion = find(hasContentDescription(text(R.string.eaten_portion) + ": " + half))
         portion.apricotClick()
@@ -391,7 +407,43 @@ class StandaloneDemoUiTest {
         val before = confirmed().size
         doubleConfirm(R.string.save_meal); awaitHome()
         compose.waitUntil(10_000) { confirmed().size == before + 1 }
-        click(R.string.history); shot("history-dark")
+        fun saved() = confirmed().single { it.uid == draft.uid }
+        assertEquals(MealType.Breakfast, saved().mealType)
+        val nutrition = saved().nutrition
+        val today = LocalDate.now(container.clock)
+        fun dailyKcal() = confirmed().filter { DiaryTotals.dateOf(it) == today }.sumOf { it.nutrition.calories }
+        val originalTotal = dailyKcal()
+        val breakfast = "meal-section-Breakfast"
+        val mealRow = "grouped-meal-${draft.uid}"
+        fun showSections() {
+            compose.onAllNodes(verticalLazy).onFirst().performScrollToKey("meals-title")
+            compose.waitForIdle()
+        }
+        find(hasTestTag(mealRow)).assertIsDisplayed()
+        showSections()
+        shot("breakfast-open-dark")
+        clickTag(breakfast)
+        compose.onNodeWithTag(mealRow).assertDoesNotExist()
+        showSections()
+        for (type in listOf("Breakfast", "Lunch", "Dinner", "Snack")) {
+            find(hasTestTag("meal-section-$type")).assertExists()
+        }
+        showSections(); shot("daily-groups-dark")
+        clickTag(breakfast)
+        find(hasText(nutrition.name) and hasClickAction() and
+            (hasTestTag(mealRow) or hasAnyAncestor(hasTestTag(mealRow)))).apricotClick()
+        clickTag("meal-type-Dinner"); click(R.string.save_meal); awaitHome()
+        compose.waitUntil(10_000) { saved().mealType == MealType.Dinner }
+        assertEquals(before + 1, confirmed().size)
+        assertEquals(nutrition, saved().nutrition)
+        assertEquals(originalTotal, dailyKcal())
+        find(hasTestTag(mealRow)).assertIsDisplayed()
+        clickTag("meal-section-Dinner")
+        compose.onNodeWithTag(mealRow).assertDoesNotExist()
+        click(R.string.history)
+        val lastSunday = today.with(java.time.temporal.TemporalAdjusters.lastInMonth(java.time.DayOfWeek.SUNDAY))
+        clickTag("history-day-$lastSunday")
+        shot("history-dark")
         field(R.string.history_search, "xxx-studio-no-match")
         hideKeyboard()
         find(hasText(text(R.string.history_empty_title))).assertIsDisplayed()
@@ -408,7 +460,8 @@ class StandaloneDemoUiTest {
         back(); awaitHome(); top(); shot("home-light")
         assertEquals(before + 1, confirmed().size)
         evidence("studio-journey", JSONObject().put("double_confirm_one_meal", true)
-            .put("whole_diary_search_clear", true).put("russian_half_label_lines", layouts.first().lineCount))
+            .put("selected_lunch_draft", true).put("breakfast_moved_to_dinner", true)
+            .put("same_uid_and_daily_total", true).put("whole_diary_search_clear", true).put("russian_half_label_lines", layouts.first().lineCount))
         if (video) {
             File(directory, "phase").writeText("video-complete")
             Thread.sleep(2_000)

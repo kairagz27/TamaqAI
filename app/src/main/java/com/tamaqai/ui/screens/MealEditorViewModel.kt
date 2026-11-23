@@ -109,7 +109,7 @@ class MealEditorViewModel(private val uid: String, private val repository: MealR
             carbs = (reference.carbs * scale).toString(), massReference = reference)
     }
     fun add() = change { copy(components = components + ComponentFields(name = text(com.tamaqai.R.string.component))) }
-    fun type(value: MealType) = change { copy(mealType = value) }
+    fun type(value: MealType) = change { copy(mealType = value, meal = meal?.copy(mealType = value)) }
     fun time(value: String) = change { copy(time = value) }
     fun remove(index: Int) = change { copy(components = components.filterIndexed { i, _ -> i != index }) }
     private fun build(s: EditorState, allowEmpty: Boolean = false): Meal {

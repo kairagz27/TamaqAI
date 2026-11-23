@@ -1,6 +1,11 @@
 package com.tamaqai.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -12,8 +17,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,42 +71,12 @@ import androidx.compose.ui.platform.testTag
                     }
                 }) else null, modifier = Modifier.fillMaxWidth().testTag("history-query"), colors = wellnessFieldColors())
         }
-        if (query.isBlank()) item(key = "calendar") { WellnessCard(Modifier.fillMaxWidth(),contentPadding=0.dp,contentSpacing=0.dp) {
-            Row(Modifier.padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                IconButton({monthText=month.minusMonths(1).toString();dayText=null}) {Icon(Icons.Outlined.ChevronLeft,stringResource(R.string.previous_month))}
-                Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",com.tamaqai.ui.appLocale())), Modifier.weight(1f), style=MaterialTheme.typography.titleMedium)
-                IconButton({monthText=month.plusMonths(1).toString();dayText=null}) {Icon(Icons.Outlined.ChevronRight,stringResource(R.string.next_month))}
-            }
-            Row(Modifier.fillMaxWidth()) { java.time.DayOfWeek.entries.map {it.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE,com.tamaqai.ui.appLocale())}.forEach { Text(it,Modifier.weight(1f),color=TextSecondary,textAlign=androidx.compose.ui.text.style.TextAlign.Center) } }
-            val offset=month.atDay(1).dayOfWeek.value-1
-            (0 until (offset+month.lengthOfMonth()+6)/7).forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
-                    (0..6).forEach { column ->
-                        val number=row*7+column-offset+1
-                        if(number !in 1..month.lengthOfMonth()) Spacer(Modifier.weight(1f).height(52.dp))
-                        else {
-                            val value=month.atDay(number); val count=counts[value] ?: 0
-                            val description=stringResource(R.string.history_day_accessibility,dateLabel(value),count)
-                            Surface(onClick={dayText=value.toString()},Modifier.weight(1f).heightIn(min=52.dp).semantics {contentDescription=description;selected=day==value},
-                                shape=RoundedCornerShape(12.dp),
-                                border=if (value == today) BorderStroke(1.dp, ControlOutline) else null,
-                                color=if(day==value) SelectedSurface else androidx.compose.ui.graphics.Color.Transparent) {
-                                Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                                    Text(number.toString(),color=if(day==value) AccentBrown else TextPrimary,style=MaterialTheme.typography.bodyMedium)
-                                    if(count>0) Text(count.toString(),color=AccentBrown,style=MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            Text(stringResource(R.string.history_calendar_hint),Modifier.padding(16.dp),style=MaterialTheme.typography.bodySmall,color=TextSecondary)
-            if(day!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                WellnessTextButton({dayText=null},Modifier.weight(1f)) {Text(stringResource(R.string.whole_month))}
-                WellnessTextButton({onDay(day)},Modifier.weight(1f)) {Text(stringResource(R.string.open_day))}
-            }
-            Spacer(Modifier.height(12.dp))
-        } }
+        if (query.isBlank()) item(key = "calendar") {
+            HistoryCalendar(month, today, day, counts,
+                onMonth = { monthText = it.toString(); dayText = null },
+                onSelect = { dayText = it?.toString() },
+                onOpen = onDay)
+        }
         if (incompleteCount > 0) item { IncompleteNutritionNotice(incompleteCount) }
         if(state.loading) item { WellnessLoadingIndicator() }
         state.error?.let { error -> item {
@@ -117,4 +95,77 @@ import androidx.compose.ui.platform.testTag
         }
     }
     repeat?.let { meal -> CalendarDialog(day ?: LocalDate.now(),{repeat=null}) { target -> vm.repeat(meal.uid,target,onEdit);repeat=null } }
+}
+
+@Composable
+internal fun HistoryCalendar(
+    month: YearMonth, today: LocalDate, selected: LocalDate?, counts: Map<LocalDate, Int>,
+    onMonth: (YearMonth) -> Unit, onSelect: (LocalDate?) -> Unit, onOpen: (LocalDate) -> Unit,
+) {
+    val locale = com.tamaqai.ui.appLocale()
+    WellnessCard(Modifier.fillMaxWidth().testTag("history-calendar"), contentPadding = 0.dp, contentSpacing = 0.dp) {
+        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton({ onMonth(month.minusMonths(1)) }) {
+                Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.previous_month))
+            }
+            Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)), Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium)
+            IconButton({ onMonth(month.plusMonths(1)) }) {
+                Icon(Icons.Outlined.ChevronRight, stringResource(R.string.next_month))
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            DayOfWeek.entries.forEach { day ->
+                Text(day.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, locale), Modifier.weight(1f),
+                    color = TextSecondary, textAlign = TextAlign.Center)
+            }
+        }
+        val leadingDays = month.atDay(1).dayOfWeek.value - 1
+        repeat((leadingDays + month.lengthOfMonth() + 6) / 7) { week ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                repeat(7) { weekday ->
+                    val number = week * 7 + weekday - leadingDays + 1
+                    if (number in 1..month.lengthOfMonth()) {
+                        val date = month.atDay(number)
+                        HistoryDay(date, counts[date] ?: 0, today == date, selected == date,
+                            onClick = { onSelect(date) }, modifier = Modifier.weight(1f))
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.history_calendar_hint), Modifier.padding(16.dp),
+            style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        if (selected != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WellnessTextButton({ onSelect(null) }, Modifier.weight(1f)) { Text(stringResource(R.string.whole_month)) }
+                WellnessTextButton({ onOpen(selected) }, Modifier.weight(1f)) { Text(stringResource(R.string.open_day)) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun HistoryDay(date: LocalDate, count: Int, today: Boolean, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val description = stringResource(R.string.history_day_accessibility, dateLabel(date), count)
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val shape = RoundedCornerShape(10.dp)
+    Box(modifier.heightIn(min = 52.dp).testTag("history-day-$date")
+        .selectable(selected, interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        // The full seventh of the week is tappable; only the inset marker paints a fill, outline or ripple.
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 3.dp).widthIn(max = 48.dp).fillMaxWidth()
+            .heightIn(min = 42.dp).testTag("history-day-marker-$date").clip(shape)
+            .background(if (selected) SelectedSurface else Color.Transparent)
+            .then(if (today || focused) Modifier.border(1.dp, if (focused) AccentBrown else ControlOutline, shape) else Modifier)
+            .indication(interactions, ripple()).padding(horizontal = 1.dp, vertical = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(date.dayOfMonth.toString(), color = if (selected) AccentBrown else TextPrimary,
+                style = MaterialTheme.typography.bodyMedium)
+            if (count > 0) Text(count.toString(), color = AccentBrown, style = MaterialTheme.typography.labelSmall)
+        }
+    }
 }

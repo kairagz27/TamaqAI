@@ -87,7 +87,7 @@ def main():
                      'current-drawer-light', 'current-drawer-dark', 'current-home-dark',
                      'current-weight-curve-dark', 'current-home-light']
             if args.studio:
-                names = ['home-dark', 'editor-dark', 'portion-dark', 'history-dark',
+                names = ['home-dark', 'editor-dark', 'portion-dark', 'breakfast-open-dark', 'daily-groups-dark', 'history-dark',
                          'progress-dark', 'profile-dark', 'drawer-dark', 'home-light']
             for name in names:
                 run('pull', REMOTE + '/' + name + '.png', str(captures / (name + '.png')))

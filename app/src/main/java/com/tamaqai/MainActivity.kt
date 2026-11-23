@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.*
@@ -49,6 +50,9 @@ import androidx.compose.ui.graphics.luminance
 import dev.chrisbanes.haze.hazeSource
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
+import com.tamaqai.domain.model.MealType
+import java.time.LocalDate
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
@@ -290,9 +294,9 @@ private fun TamaqRootNavigation() {
     }}
     val labels = listOf(R.string.today, R.string.history, R.string.progress, R.string.profile)
     val icons = listOf(Icons.Outlined.Home, Icons.Outlined.CalendarMonth, Icons.AutoMirrored.Outlined.TrendingUp, Icons.Outlined.Person)
-    var addSheet by remember { mutableStateOf(false) }
-    var catalogQuery by remember {mutableStateOf("")}
-    var catalogBarcode by remember {mutableStateOf<String?>(null)}
+    var addSheet by rememberSaveable { mutableStateOf(false) }
+    var pickerDay by rememberSaveable(container.owner) { mutableStateOf<String?>(null) }
+    var pickerMealType by rememberSaveable(container.owner) { mutableStateOf<MealType?>(null) }
     var catalogSaving by remember {mutableStateOf(false)}
     val snackbar = remember { SnackbarHostState() }
     fun edit(uid: String) {
@@ -301,9 +305,17 @@ private fun TamaqRootNavigation() {
         nav.navigate("meal/$uid") { launchSingleTop = true }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let { scanner.importPhoto(it, context.contentResolver, homeState.date) }
+        val day = pickerDay?.let(LocalDate::parse)
+        val type = pickerMealType ?: MealType.Other
+        pickerDay = null
+        pickerMealType = null
+        if (uri != null && day != null) scanner.importPhoto(uri, context.contentResolver, day, type)
     }
-    fun gallery() { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    fun gallery(day: LocalDate, mealType: MealType?) {
+        pickerDay = day.toString()
+        pickerMealType = mealType
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
     LaunchedEffect(scanner, nav, lifecycle) {
         // A persisted photo may emit during Activity recreation. Consume only after NavHost is ready.
         nav.currentBackStackEntryFlow.first()
@@ -378,7 +390,7 @@ private fun TamaqRootNavigation() {
             popEnterTransition = { if (initialState.destination.route in roots && targetState.destination.route in roots) EnterTransition.None else fadeIn(tween(WellnessMotion.enter)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(WellnessMotion.enter),initialOffset={it/12}) },
             popExitTransition = { if(initialState.destination.route in roots && targetState.destination.route in roots) ExitTransition.None else fadeOut(tween(WellnessMotion.exit)) }) {
             rootDestination("home") { RootContent("home",presentedRoute.value) {HomeScreen(home, daily, container.photos, ::edit, { nav.navigate("goals") }, onMenu={scope.launch {drawerState.open()}},onAdd = { addSheet = true }, bottomSpace = listBottom,onPlan={nav.navigate("plan")},onDailyPlan={nav.navigate("daily_plan")},
-                onScan={if(container.standalone!=null) nav.navigate("examples") else {scanner.captureDate(homeState.date);nav.navigate("scanner")}},
+                onScan={nav.openMealSource(if (container.standalone != null) "examples" else "scanner", homeState.date, null)},
                 onManual={home.createManual(::edit)},menuFocusRequester=menuFocus)} }
             rootDestination("history") { RootContent("history",presentedRoute.value) {HistoryScreen(daily, container.photos, { uid -> home.open(uid,::edit) }, { day -> home.selectDate(day); navigateRoot("home",selectToday=false) }, bottomSpace = listBottom)} }
             rootDestination("progress") { RootContent("progress",presentedRoute.value) {ProgressScreen(daily, bottomSpace = listBottom)} }
@@ -396,25 +408,41 @@ private fun TamaqRootNavigation() {
             composable("phone_auth") {if(container.standalone!=null) StandaloneInfrastructureScreen {nav.popBackStack()} else Column(Modifier.fillMaxSize().imePadding().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp)) {PhonePanel {nav.popBackStack()}}}
             listOf("appearance","language","about").forEach {kind ->composable(kind) {PreferencesScreen(kind,application.preferences) {nav.popBackStack()}}}
             composable("settings") {Column {BackButton {nav.popBackStack()};SettingsScreen(daily,onGoals={nav.navigate("goals")})}}
-            composable("scanner") { if(container.standalone!=null) StandaloneInfrastructureScreen {nav.popBackStack()} else ScannerScreen(scannerViewModel = scanner, onClose = { nav.popBackStack() }, onGallery = ::gallery,
-                onPermissionChanged = { cameraPermission = it }) }
-            composable("barcode") {ScannerScreen(scannerViewModel=scanner,onClose={nav.popBackStack()},
-                onGallery={catalogBarcode=null;catalogQuery="";nav.navigate("catalog/product") {popUpTo("barcode") {inclusive=true}}},
-                onPermissionChanged={cameraPermission=it},barcode=true,onBarcode={code ->
-                    catalogBarcode=code.takeIf {it.isNotBlank()};catalogQuery=""
-                    nav.navigate("catalog/product") {popUpTo("barcode") {inclusive=true}}
-                })}
-            composable("catalog/{kind}") {e ->CatalogScreen(repository=container.catalog,
-                kind=e.arguments?.getString("kind") ?: "product",initialQuery=catalogQuery,initialBarcode=catalogBarcode,
-                onBack={nav.popBackStack()},onScanBarcode={nav.navigate("barcode")},
-                onManualEntry={nav.popBackStack();home.createManual(::edit)},onSelected={selection ->
+            composable("scanner") { entry ->
+                val day = entry.mealDay(homeState.date)
+                val type = entry.chosenMealType
+                if (container.standalone != null) StandaloneInfrastructureScreen { nav.popBackStack() }
+                else ScannerScreen(scannerViewModel = scanner, onClose = { nav.popBackStack() },
+                    onGallery = { gallery(day, type) }, onPermissionChanged = { cameraPermission = it },
+                    day = day, mealType = type ?: MealType.Other)
+            }
+            composable("barcode") { entry ->
+                val day = entry.mealDay(homeState.date)
+                val type = entry.chosenMealType
+                fun searchCatalog(barcode: String?) {
+                    nav.openMealSource("catalog/product", day, type, barcode = barcode, replaceScanner = true)
+                }
+                ScannerScreen(scannerViewModel = scanner, onClose = { nav.popBackStack() },
+                    onGallery = { searchCatalog(null) }, onPermissionChanged = { cameraPermission = it },
+                    barcode = true, onBarcode = { searchCatalog(it.takeIf(String::isNotBlank)) })
+            }
+            composable("catalog/{kind}") { entry ->
+                val day = entry.mealDay(homeState.date)
+                val type = entry.chosenMealType
+                CatalogScreen(repository = container.catalog,
+                kind = entry.arguments?.getString("kind") ?: "product", initialQuery = "",
+                initialBarcode = entry.savedStateHandle.get<String>("catalogBarcode"),
+                onBack = { nav.popBackStack() }, onScanBarcode = { nav.openMealSource("barcode", day, type) },
+                onManualEntry = { nav.popBackStack(); home.createManual(::edit, type ?: MealType.Other, day) },
+                onSelected = { selection ->
                     if(!catalogSaving) {
                         catalogSaving=true
                         scope.launch {
                             try {
                                 container.ready.await()
-                                val timestamp=homeState.date.atTime(java.time.LocalTime.now()).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                                val timestamp=day.atTime(java.time.LocalTime.now()).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
                                 val meal=com.tamaqai.domain.usecase.CatalogMealFactory.create(selection,timestamp)
+                                    .copy(mealType = type ?: MealType.Other)
                                 container.mealRepository.saveDraft(meal)
                                 // Room may complete on its transaction executor. Navigation
                                 // mutates LifecycleRegistry and must explicitly return to Main.
@@ -427,16 +455,27 @@ private fun TamaqRootNavigation() {
                         }
                     }
                 })}
-            composable("examples") {
-                container.standalone?.let {demo ->StandaloneExamplesScreen(demo,homeState.date,{nav.popBackStack()}) {uid ->
+            composable("examples") { entry ->
+                container.standalone?.let {demo ->StandaloneExamplesScreen(demo,entry.mealDay(homeState.date),
+                    entry.chosenMealType ?: MealType.Other, {nav.popBackStack()}) {uid ->
                     nav.popBackStack();edit(uid)
                 }}
             }
-            composable("favorites") { FavoritesScreen(daily, container.photos, homeState.date, ::edit, { nav.popBackStack() }) }
-            composable("meal/{uid}") { e -> MealEditorScreen(requireNotNull(e.arguments?.getString("uid")), {
-                nav.popBackStack()
-                if (nav.currentBackStackEntry?.destination?.route == "scanner") nav.popBackStack()
-            }) }
+            composable("favorites") { entry ->
+                FavoritesScreen(daily, container.photos, entry.mealDay(homeState.date), ::edit, { nav.popBackStack() }, entry.chosenMealType)
+            }
+            composable("meal/{uid}") { entry ->
+                fun closeEditor() {
+                    nav.popBackStack()
+                    if (nav.currentDestination?.route == "scanner") nav.popBackStack()
+                }
+                MealEditorScreen(requireNotNull(entry.arguments?.getString("uid")), onBack = ::closeEditor,
+                    onConfirmed = { meal ->
+                        closeEditor()
+                        if (nav.currentDestination?.route == "favorites") nav.popBackStack()
+                        if (nav.currentDestination?.route == "home") home.revealConfirmed(meal)
+                    })
+            }
         }
     }
     } // Rail and content
@@ -446,31 +485,38 @@ private fun TamaqRootNavigation() {
             WellnessLoadingIndicator(); Text(stringResource(R.string.preparing_photo))
         } }, confirmButton = {})
     if (addSheet) WellnessBottomSheet(onDismissRequest = { addSheet = false }, containerColor = CardSurface, shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)) {
+        var selectedType by rememberSaveable { mutableStateOf<MealType?>(null) }
+        fun openSource(destination: String) {
+            addSheet = false
+            nav.openMealSource(destination, homeState.date, selectedType)
+        }
         Column(Modifier.fillMaxWidth().heightIn(max=(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp*.82f).dp)
             .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.add_sheet_title), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.add_sheet_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(stringResource(R.string.meal_type), style = MaterialTheme.typography.titleSmall)
+            MealTypePicker(selectedType, onSelect = { selectedType = if (it == selectedType) null else it })
             Spacer(Modifier.height(8.dp))
             if(container.standalone!=null) {
-                PrimaryButton(stringResource(R.string.standalone_example),{addSheet=false;nav.navigate("examples")})
+                PrimaryButton(stringResource(R.string.standalone_example), { openSource("examples") }, Modifier.testTag("add-sheet-example"))
                 Text(stringResource(R.string.standalone_manual_photo_hint),style=MaterialTheme.typography.bodySmall,color=TextSecondary)
             } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PrimaryAddOption(R.string.take_photo, R.string.camera_option_hint, Icons.Outlined.PhotoCamera, Modifier.weight(1f), true) {
-                    addSheet = false; scanner.captureDate(homeState.date); nav.navigate("scanner") }
-                PrimaryAddOption(R.string.gallery, R.string.gallery_option_hint, Icons.Outlined.PhotoLibrary, Modifier.weight(1f)) { addSheet = false; gallery() }
+                    openSource("scanner") }
+                PrimaryAddOption(R.string.gallery, R.string.gallery_option_hint, Icons.Outlined.PhotoLibrary, Modifier.weight(1f)) { addSheet = false; gallery(homeState.date, selectedType) }
             }
             Text(stringResource(R.string.home_photo_analysis_disclosure), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PrimaryAddOption(R.string.catalog_product_option,R.string.catalog_product_hint,Icons.Outlined.Search,Modifier.weight(1f)) {
-                    addSheet=false;catalogQuery="";catalogBarcode=null;nav.navigate("catalog/product") }
+                    openSource("catalog/product") }
                 PrimaryAddOption(R.string.catalog_restaurant_option,R.string.catalog_restaurant_hint,Icons.Outlined.Restaurant,Modifier.weight(1f)) {
-                    addSheet=false;catalogQuery="";catalogBarcode=null;nav.navigate("catalog/dish") }
+                    openSource("catalog/dish") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PrimaryAddOption(R.string.manual, R.string.manual_option_hint, Icons.Outlined.Edit, Modifier.weight(1f)) { addSheet = false; home.createManual(::edit) }
-                PrimaryAddOption(R.string.favorites, R.string.favorite_option_hint, Icons.Outlined.BookmarkBorder, Modifier.weight(1f)) { addSheet = false; nav.navigate("favorites") }
+                PrimaryAddOption(R.string.manual, R.string.manual_option_hint, Icons.Outlined.Edit, Modifier.weight(1f)) { addSheet = false; home.createManual(::edit, selectedType ?: MealType.Other, homeState.date) }
+                PrimaryAddOption(R.string.favorites, R.string.favorite_option_hint, Icons.Outlined.BookmarkBorder, Modifier.weight(1f)) { openSource("favorites") }
             }
-            WellnessTextButton({addSheet=false;nav.navigate("barcode")},modifier=Modifier.fillMaxWidth()) {Text(stringResource(R.string.catalog_barcode_title))}
+            WellnessTextButton({openSource("barcode")},modifier=Modifier.fillMaxWidth()) {Text(stringResource(R.string.catalog_barcode_title))}
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -480,6 +526,31 @@ private fun TamaqRootNavigation() {
     androidx.activity.compose.BackHandler(drawerState.isOpen || drawerState.targetValue==DrawerValue.Open) {scope.launch {drawerState.close()}}
     }
 }
+
+// Each source owns its selection across recreation. A fresh entry starts with its own selection.
+internal fun NavHostController.openMealSource(
+    destination: String, day: LocalDate, type: MealType?, barcode: String? = null, replaceScanner: Boolean = false,
+) {
+    val previousCatalog = previousBackStackEntry?.destination?.takeIf { it.route == "catalog/{kind}" }
+    navigate(destination) {
+        if (replaceScanner) {
+            // Replace the originating search as well as its scanner; Back returns to the caller.
+            if (previousCatalog != null) popUpTo(previousCatalog.id) { inclusive = true }
+            else popUpTo("barcode") { inclusive = true }
+        }
+    }
+    requireNotNull(currentBackStackEntry).savedStateHandle.apply {
+        set("addMealDay", day.toString())
+        set("addMealType", type?.name)
+        set("catalogBarcode", barcode)
+    }
+}
+
+private fun NavBackStackEntry.mealDay(fallback: LocalDate): LocalDate =
+    savedStateHandle.get<String>("addMealDay")?.let(LocalDate::parse) ?: fallback
+
+private val NavBackStackEntry.chosenMealType: MealType?
+    get() = savedStateHandle.get<String>("addMealType")?.let(MealType::valueOf)
 
 /** Root destinations must override inherited transitions, including restored stacks. */
 private fun NavGraphBuilder.rootDestination(route:String,content:@Composable AnimatedContentScope.(NavBackStackEntry)->Unit) {

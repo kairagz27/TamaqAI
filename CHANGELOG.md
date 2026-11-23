@@ -2,6 +2,10 @@
 
 ## Unreleased · Android dashboard
 
+Today groups diary entries into expandable Breakfast, Lunch, Dinner and Snack sections. Saving a dish opens its section. Changing its meal type moves the existing entry and preserves its nutrients and the day's totals.
+
+The editor's save action floats above the scrollable form. In History, the first and last columns keep their date highlights inside the calendar while the entire date cell responds to touch. [Watch the 33-second diary demo](docs/media/tamaqai-studio.mp4).
+
 The daily overview now adapts to available space. Larger windows gain persistent side navigation and a weight chart beside the diary workflow. Both appearances use the graphite/plum design system with the existing bundled typefaces. Diary search spans all dates and can be cleared in place. Portion choices measure their translated labels before fitting columns. [Screens and capture notes](docs/screenshots/studio/README.md).
 
 ## 1.5.0 — meal plans and shopping lists

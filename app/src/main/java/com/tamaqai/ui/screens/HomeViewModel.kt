@@ -20,6 +20,8 @@ data class HomeUiState(
 ) {
 }
 
+internal data class SavedMealLocation(val uid: String, val date: LocalDate, val type: MealType)
+
 class HomeViewModel(private val mealRepository: MealRepository, private val ready: Deferred<Unit>? = null,
     private val text: (Int) -> String = { it.toString() }) : ViewModel() {
     private val date = MutableStateFlow<LocalDate?>(null)
@@ -45,15 +47,29 @@ class HomeViewModel(private val mealRepository: MealRepository, private val read
             error ?: entries.exceptionOrNull()?.let { "ui_error_001" },
             incompleteNutritionCount = DiaryTotals.incompleteCountForDate(all, day))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
-    fun shiftDate(days: Long) { date.value = (date.value ?: LocalDate.now()).plusDays(days) }
-    fun today() { date.value = null }
-    fun selectDate(day: LocalDate) { date.value = day }
+    private val pendingReveal = MutableStateFlow<SavedMealLocation?>(null)
+    internal val savedMealToReveal = pendingReveal.asStateFlow()
+
+    fun revealConfirmed(meal: Meal) {
+        if (!DiaryTotals.isCounted(meal)) return
+        val day = DiaryTotals.dateOf(meal)
+        if ((date.value ?: LocalDate.now()) != day) date.value = day
+        pendingReveal.value = SavedMealLocation(meal.originalUid ?: meal.uid, day, meal.mealType)
+    }
+
+    internal fun finishReveal(location: SavedMealLocation) {
+        pendingReveal.compareAndSet(location, null)
+    }
+
+    fun shiftDate(days: Long) = selectDate((date.value ?: LocalDate.now()).plusDays(days))
+    fun today() { pendingReveal.value = null; date.value = null }
+    fun selectDate(day: LocalDate) { pendingReveal.value = null; date.value = day }
     fun retry() { actionError.value = null; retry.value++ }
-    fun createManual(onReady: (String) -> Unit) = viewModelScope.launch {
+    fun createManual(onReady: (String) -> Unit, mealType: MealType = MealType.Other, day: LocalDate = date.value ?: LocalDate.now()) = viewModelScope.launch {
         try {
             ready?.await()
-            val timestamp = (date.value ?: LocalDate.now()).atTime(java.time.LocalTime.now()).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val meal = Meal(nutrition = Nutrition(text(com.tamaqai.R.string.new_meal), 0, 0, 0, 0), timestamp = timestamp, details = MealDetails(emptyList()))
+            val timestamp = day.atTime(java.time.LocalTime.now()).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val meal = Meal(nutrition = Nutrition(text(com.tamaqai.R.string.new_meal), 0, 0, 0, 0), timestamp = timestamp, mealType = mealType, details = MealDetails(emptyList()))
             mealRepository.saveDraft(meal)
             onReady(meal.uid)
         } catch (cancel: CancellationException) { throw cancel }

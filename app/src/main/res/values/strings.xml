@@ -48,7 +48,8 @@
     <string name="lunch">Lunch</string>
     <string name="dinner">Dinner</string>
     <string name="snack">Snack</string>
-    <string name="meal_other">Meal</string>
+    <string name="meal_other">Uncategorized</string>
+    <string name="meal_section_empty">No entries for this meal yet</string>
     <string name="meal_type">Meal type</string>
     <string name="time">Time</string>
     <string name="new_meal">New meal</string>

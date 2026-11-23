@@ -48,7 +48,8 @@
     <string name="lunch">Түскі ас</string>
     <string name="dinner">Кешкі ас</string>
     <string name="snack">Тіскебасар</string>
-    <string name="meal_other">Ас қабылдау</string>
+    <string name="meal_other">Санатсыз</string>
+    <string name="meal_section_empty">Бұл ас түріне әзірге жазба қосылмаған</string>
     <string name="meal_type">Ас қабылдау түрі</string>
     <string name="time">Уақыт</string>
     <string name="new_meal">Жаңа ас қабылдау</string>

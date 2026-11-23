@@ -59,6 +59,25 @@ class HomeCatalogTotalsTest {
         assertEquals(1, vm.uiState.value.incompleteNutritionCount)
     }
 
+    @Test fun revealingAnEditedMealUsesOriginalIdAndRespectsSubsequentDateSelection() = runTest {
+        val first = fixture("saved-id", 120, MealStatus.Confirmed).copy(mealType = MealType.Breakfast)
+        val changed = first.copy(uid = "editing-id", originalUid = first.uid, mealType = MealType.Dinner)
+        val date = com.tamaqai.domain.usecase.DiaryTotals.dateOf(first)
+        vm.selectDate(date.minusDays(2))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.revealConfirmed(changed)
+        runCurrent()
+        val target = requireNotNull(vm.savedMealToReveal.value)
+        assertEquals(first.uid, target.uid)
+        assertEquals(MealType.Dinner, target.type)
+        assertEquals(date, vm.uiState.value.date)
+        vm.revealConfirmed(changed.copy(mealType = MealType.Snack))
+        vm.finishReveal(target)
+        assertEquals(MealType.Snack, vm.savedMealToReveal.value?.type)
+        vm.selectDate(date.minusDays(1))
+        assertNull(vm.savedMealToReveal.value)
+    }
+
     private fun fixture(uid: String, calories: Int, status: MealStatus, unknown: Boolean = false) = Meal(
         uid = uid, nutrition = Nutrition("Fixture", calories, 4, 3, 20), status = status,
         details = MealDetails(listOf(MealComponent("Fixture", null, calories.toDouble(), 4.0, 3.0, 20.0)),

@@ -14,7 +14,7 @@ MANIFEST = 'docs/export/snapshot-manifest.json'
 # See docs/screenshots/{current-20261109,studio}/README.md.
 REVIEWED_VIDEOS = {
     ('docs/media/tamaqai-current-standalone.mp4', 'c7eea2569be9ead7c9119b7e565c4a6477e123251b9d2590f6f7f930370a89b9'),
-    ('docs/media/tamaqai-studio.mp4', '2e77d7e077be9791faa37946e05c9b9cc48d684a9a2bf66b5a474c03e8e8eefe'),
+    ('docs/media/tamaqai-studio.mp4', 'a7963839b400d70be6dde68b4d1943359fe7b347358ae5a86d577db3fd663c20'),
 }
 
 

@@ -35,7 +35,7 @@ object MealCopies {
             zoneId = zone.id, status = MealStatus.NeedsReview,
             details = meal.details.copy(photoName = null, analysisId = null))
     }
-    fun fromFavorite(favorite: FavoriteMeal, date: LocalDate) = onDate(Meal(nutrition = favorite.nutrition,
+    fun fromFavorite(favorite: FavoriteMeal, date: LocalDate, chosenType: MealType? = null) = onDate(Meal(nutrition = favorite.nutrition,
         details = favorite.details, status = MealStatus.Confirmed, source = favorite.source,
-        mealType = favorite.type), date)
+        mealType = chosenType ?: favorite.type), date)
 }

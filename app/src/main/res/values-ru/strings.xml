@@ -48,7 +48,8 @@
     <string name="lunch">Обед</string>
     <string name="dinner">Ужин</string>
     <string name="snack">Перекус</string>
-    <string name="meal_other">Приём пищи</string>
+    <string name="meal_other">Без категории</string>
+    <string name="meal_section_empty">Для этого приёма пищи пока нет записей</string>
     <string name="meal_type">Тип приёма пищи</string>
     <string name="time">Время</string>
     <string name="new_meal">Новый приём пищи</string>

@@ -66,7 +66,7 @@ class StandaloneDemoController(
     }
     fun samples() = analysis.samples()
 
-    suspend fun createSample(id: String, date: LocalDate): String = withContext(Dispatchers.IO) {
+    suspend fun createSample(id: String, date: LocalDate, mealType: MealType = MealType.Other): String = withContext(Dispatchers.IO) {
         controllerLock.withLock {
             val uid = UUID.randomUUID().toString()
             val bytes = analysis.image(id)
@@ -76,7 +76,7 @@ class StandaloneDemoController(
             try {
                 diary.saveDraft(Meal(uid = uid, nutrition = NutritionCalculator().calculate(result.result.name, components, 1.0),
                     timestamp = date.atTime(LocalTime.now(clock)).atZone(clock.zone).toInstant().toEpochMilli(),
-                    zoneId = clock.zone.id, status = MealStatus.NeedsReview, source = NutritionSource.Demo,
+                    zoneId = clock.zone.id, mealType = mealType, status = MealStatus.NeedsReview, source = NutritionSource.Demo,
                     details = MealDetails(components, photoName = name, analysisId = uid, schemaVersion = result.schemaVersion,
                         promptVersion = result.promptVersion, model = result.model, explanation = result.result.explanation)))
             } catch (error: Exception) { photos.delete(name); throw error }

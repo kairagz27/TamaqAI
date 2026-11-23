@@ -2,6 +2,7 @@ package com.tamaqai.ui
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -33,6 +34,8 @@ class PortfolioDemoTest {
     private val video get()=args.getString("portfolioVideo")=="true"
     private val directory get()=requireNotNull(app.getExternalFilesDir("portfolio"))
     private var stage="guard"
+    private val homeGrid get() = rule.onNode(hasScrollToIndexAction() and
+        SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
     private fun text(id:Int)=rule.activity.getString(id)
     private fun awaitRoot()=rule.waitUntil(20_000) {rule.onAllNodesWithTag("root-screen-home").fetchSemanticsNodes().isNotEmpty()}
     private fun click(id:Int) {
@@ -62,6 +65,7 @@ class PortfolioDemoTest {
         if(video) Thread.sleep(2500)
     }
     private fun menu() {
+        homeGrid.performScrollToIndex(0)
         rule.onNodeWithContentDescription(text(R.string.menu)).performScrollTo().apricotClick()
         rule.waitUntil(5000) {rule.onAllNodesWithTag("drawer-close").fetchSemanticsNodes().isNotEmpty()}
     }
@@ -74,10 +78,11 @@ class PortfolioDemoTest {
         container.settings.save(DailyGoals(2200,120,70,270))
         for((uid,name,calories) in listOf(Triple("breakfast","DEMO: oats and berries",410),Triple("snack","DEMO: yogurt",180))) {
             container.mealRepository.confirm(Meal(uid="portfolio-$uid",nutrition=Nutrition(name,calories,15,8,24),source=NutritionSource.Demo,
+                mealType = if (uid == "breakfast") MealType.Breakfast else MealType.Snack,
                 details=MealDetails(listOf(MealComponent(name,200.0,calories.toDouble(),15.0,8.0,24.0)))))
         }
         val photo=container.photos.save("portfolio-photo",visualFoodFixture())
-        container.mealRepository.saveDraft(Meal(uid="portfolio-photo",nutrition=Nutrition("DEMO: synthetic photo",0,0,0,0),status=MealStatus.PendingUpload,
+        container.mealRepository.saveDraft(Meal(uid="portfolio-photo",nutrition=Nutrition("DEMO: synthetic photo",0,0,0,0),status=MealStatus.PendingUpload,mealType=MealType.Lunch,
             details=MealDetails(emptyList(),photoName=photo,analysisId=UUID.randomUUID().toString())))
         container.plans.local(MealPlan(id="portfolio-plan",demo=true,meals=listOf(PlannedMeal(dish="DEMO: manual lunch",time="13:00",
             ingredients=listOf(PlanIngredient(name="Synthetic ingredient",quantity=100.0,nutrition=PlanNutrients(120.0,5.0,4.0,16.0)))))))
@@ -125,25 +130,37 @@ class PortfolioDemoTest {
                 click(R.string.goal_diary);click(R.string.continue_action)
             }
             awaitRoot();seed();rule.waitForIdle();click(R.string.today);shot("home-light")
-            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("DEMO: synthetic photo"))
-            rule.onNodeWithText("DEMO: synthetic photo").apricotClick();shot("photo-draft-light")
-            click(R.string.analyze)
-            rule.waitUntil(20_000) {runBlocking {container.mealRepository.getMeal("portfolio-photo")?.source==NutritionSource.Demo}}
+            homeGrid.performScrollToNode(hasText("DEMO: synthetic photo"))
+            shot("photo-draft-light")
+            rule.onNodeWithText("DEMO: synthetic photo").apricotClick()
+            // The linked fake-backend account automatically confirms its first complete photo result.
+            rule.waitUntil(20_000) {runBlocking {container.mealRepository.getMeal("portfolio-photo")?.status == MealStatus.Confirmed}}
             val result=runBlocking {container.mealRepository.getMeal("portfolio-photo")!!}
-            assertEquals("FAKE-DEVELOPMENT",result.details.model);shot("editor-light")
+            assertEquals(NutritionSource.Demo,result.source)
+            assertEquals("FAKE-DEVELOPMENT",result.details.model)
+            assertEquals(MealType.Lunch,result.mealType)
+            awaitRoot()
+            rule.waitUntil(10_000) {rule.onAllNodesWithTag("grouped-meal-portfolio-photo").fetchSemanticsNodes().isNotEmpty()}
+            rule.onNode(hasText(result.nutrition.name) and hasClickAction() and
+                hasAnyAncestor(hasTestTag("grouped-meal-portfolio-photo"))).apricotClick()
+            rule.waitUntil(10_000) {rule.onAllNodesWithText(text(R.string.review_title)).fetchSemanticsNodes().isNotEmpty()}
+            shot("editor-light")
             rule.onNodeWithContentDescription(text(R.string.eaten_portion)+": "+text(R.string.portion_half)).performScrollTo().apricotClick()
             shot("portion-half-light");click(R.string.save_meal);awaitRoot()
             rule.waitUntil(10_000) {runBlocking {container.mealRepository.getMeal("portfolio-photo")?.status==MealStatus.Confirmed}}
             val meals=runBlocking {container.mealRepository.getAllMeals().first()}
             assertEquals(650,meals.filter {it.status==MealStatus.Confirmed}.sumOf {it.nutrition.calories})
             assertEquals(1,meals.count {it.uid=="portfolio-photo"})
-            rule.onNode(hasScrollToIndexAction()).performScrollToIndex(0);shot("confirmed-light")
+            rule.waitUntil(10_000) {rule.onAllNodesWithTag("grouped-meal-portfolio-photo").fetchSemanticsNodes().isNotEmpty()}
+            homeGrid.performScrollToIndex(0);shot("confirmed-light")
             click(R.string.protein);shot("macros-light");rule.onNodeWithTag("nutrient-close").apricotClick()
             click(R.string.history);shot("history-light");click(R.string.profile);shot("profile-light");click(R.string.today)
             menu();shot("drawer-light");closeMenu()
-            rule.onNodeWithContentDescription(text(R.string.add)).performScrollTo().apricotClick()
+            homeGrid.performScrollToNode(hasContentDescription(text(R.string.add)))
+            rule.onNodeWithContentDescription(text(R.string.add)).apricotClick()
             click(R.string.catalog_product_option);rule.waitForIdle();Thread.sleep(800);shot("catalog-light");back()
-            click(R.string.meal_plan);shot("plan-light");back()
+            homeGrid.performScrollToNode(hasText(text(R.string.mp_open_period)) and hasClickAction())
+            click(R.string.mp_open_period);shot("plan-light");back()
             menu();rule.onNodeWithTag("drawer-appearance").performScrollTo().apricotClick();shot("settings-light")
             // State changes are real, not substituted screenshots.
             rule.runOnUiThread {app.preferences.setTheme(ThemeMode.Dark)};shot("settings-dark");back();click(R.string.today);shot("home-dark")

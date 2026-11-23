@@ -48,8 +48,8 @@ class DailyViewModel(private val meals: MealRepository, private val daily: Daily
         val draft = MealCopies.onDate(requireNotNull(meals.getMeal(uid)), date)
         meals.saveDraft(draft); open(draft.uid)
     }
-    fun useFavorite(favorite: FavoriteMeal, date: LocalDate, open: (String) -> Unit) = perform {
-        val draft = MealCopies.fromFavorite(favorite, date)
+    fun useFavorite(favorite: FavoriteMeal, date: LocalDate, open: (String) -> Unit, chosenType: MealType? = null) = perform {
+        val draft = MealCopies.fromFavorite(favorite, date, chosenType)
         meals.saveDraft(draft); open(draft.uid)
     }
     fun saveWeight(entry: WeightEntry) = perform(R.string.weight_saved) { daily.saveWeight(entry) }

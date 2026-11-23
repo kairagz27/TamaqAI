@@ -4,6 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.tamaqai.data.local.PhotoStore
 import com.tamaqai.domain.model.*
 import com.tamaqai.domain.repository.MealRepository
+import com.tamaqai.domain.usecase.DiaryTotals
+import java.time.LocalDate
 import com.tamaqai.ui.screens.ScannerViewModel
 import com.tamaqai.ui.screens.ScannerState
 import kotlinx.coroutines.*
@@ -25,14 +27,20 @@ class PhotoOwnershipTest {
         val photos = PhotoStore(temporary.newFolder())
         vm = ScannerViewModel(repo, photos, ioDispatcher = StandardTestDispatcher(testScheduler), processPhoto = { it.readBytes() })
         val source = temporary.newFile().apply { writeBytes(byteArrayOf(1, 2, 3)) }
-        vm.analyzePhotoFile(source); runCurrent()
+        val day = LocalDate.of(2026, 9, 16)
+        vm.analyzePhotoFile(source, day, MealType.Breakfast); runCurrent()
         val meal = repo.rows.single()
         assertEquals(MealStatus.PendingUpload, meal.status)
+        assertEquals(day, DiaryTotals.dateOf(meal))
+        assertEquals(MealType.Breakfast, meal.mealType)
         assertNotNull(meal.details.analysisId)
         assertArrayEquals(byteArrayOf(1, 2, 3), photos.read(meal.details.photoName!!))
         assertFalse(source.exists())
         assertEquals(meal.uid, vm.openEditor.first())
         assertEquals(ScannerState.Idle, vm.state.value)
+        val next = temporary.newFile().apply { writeBytes(byteArrayOf(4)) }
+        vm.analyzePhotoFile(next); runCurrent()
+        assertEquals(MealType.Other, repo.rows.last().mealType)
     }
 
     @Test fun cancellationDuringDatabaseCommitKeepsCommittedPhoto() = runTest {

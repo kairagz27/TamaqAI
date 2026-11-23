@@ -1,5 +1,6 @@
 package com.tamaqai.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -69,8 +70,10 @@ class PortfolioNavigationTest {
             repeat(5) { index ->
                 val cycle = index + 1
                 mark("cycle-$cycle-open-sheet")
-                rule.onNodeWithContentDescription(rule.activity.getString(R.string.add))
-                    .performScrollTo().apricotClick()
+                val add = hasContentDescription(rule.activity.getString(R.string.add)) and hasClickAction()
+                rule.onNode(hasScrollToIndexAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+                    .performScrollToNode(add)
+                rule.onNode(add).apricotClick()
                 await("nutrient-glass-sheet")
                 mark("cycle-$cycle-select-catalogue")
                 click(R.string.catalog_product_option)

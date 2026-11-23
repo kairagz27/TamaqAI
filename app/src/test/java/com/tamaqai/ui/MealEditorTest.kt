@@ -57,6 +57,37 @@ class MealEditorTest {
         vm.confirm(); runCurrent()
         assertEquals(0, repo.confirmations)
     }
+    @Test fun choosingMealTypeImmediatelyBeforeSaveUsesLatestSelection() = runTest {
+        runCurrent()
+        vm.type(MealType.Lunch)
+        vm.type(MealType.Breakfast)
+        vm.confirm()
+        vm.confirm()
+        advanceUntilIdle()
+        assertEquals(MealType.Breakfast, repo.rows.value.single().mealType)
+        assertEquals(MealStatus.Confirmed, repo.rows.value.single().status)
+        assertEquals(1, repo.confirmations)
+    }
+
+    @Test fun changingTypeWithIncompleteFieldsSurvivesLeavingAndReopeningDraft() = runTest {
+        runCurrent()
+        vm.portion("")
+        vm.type(MealType.Snack)
+        assertNull(vm.state.value.snapshot)
+        vm.leave()
+        advanceUntilIdle()
+        createVm(object : FoodAnalysisRepository {
+            override suspend fun analyzePhoto(jpegBytes: ByteArray, analysisId: String, invite: String): AnalysisResult =
+                error("Draft editing is local")
+        })
+        runCurrent()
+        assertEquals(MealType.Snack, vm.state.value.mealType)
+        assertEquals(1.0, vm.state.value.meal!!.details.portion, 0.0)
+        vm.confirm()
+        advanceUntilIdle()
+        assertEquals(MealType.Snack, repo.rows.value.single().mealType)
+    }
+
     @Test fun confirmationWithoutEditsPreservesProvenance() = runTest {
         runCurrent()
         vm.confirm(); runCurrent()
@@ -164,6 +195,8 @@ class MealEditorTest {
 
     @Test fun freshPhotoStartsOnceAndSavesEstimateWithoutReviewTap() = runTest {
         pendingPhoto()
+        draft = draft.copy(mealType = MealType.Dinner)
+        repo.rows.value = listOf(draft)
         var calls = 0
         createVm(object : FoodAnalysisRepository {
             override suspend fun analyzePhoto(jpegBytes: ByteArray, analysisId: String, invite: String): AnalysisResult {
@@ -178,6 +211,7 @@ class MealEditorTest {
         val saved = repo.getMeal(draft.uid)!!
         assertEquals(MealStatus.Confirmed, saved.status)
         assertEquals(NutritionSource.AiEstimate, saved.source)
+        assertEquals(MealType.Dinner, saved.mealType)
         assertEquals(120, saved.nutrition.calories)
         assertFalse(saved.details.userEdited)
     }

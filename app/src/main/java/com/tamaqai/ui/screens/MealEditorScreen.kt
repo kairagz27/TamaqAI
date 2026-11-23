@@ -6,10 +6,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -17,15 +15,18 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,7 +40,7 @@ import com.tamaqai.ui.components.*
 import com.tamaqai.ui.theme.TextSecondary
 import com.tamaqai.ui.theme.*
 
-@Composable fun MealEditorScreen(uid: String, onBack: () -> Unit) {
+@Composable fun MealEditorScreen(uid: String, onBack: () -> Unit, onConfirmed: (Meal) -> Unit) {
     val context = LocalContext.current
     val application = context.applicationContext as TamaqApplication
     val standalone = application.container.standalone != null
@@ -66,7 +67,10 @@ import com.tamaqai.ui.theme.*
             catch(_:Exception) {catalogMatchFailed=true}
         }
     }
-    LaunchedEffect(vm) { vm.close.collect { onBack() } }
+    val handleClose by rememberUpdatedState<(Meal?) -> Unit> { meal ->
+        if (meal?.status == MealStatus.Confirmed) onConfirmed(meal) else onBack()
+    }
+    LaunchedEffect(vm) { vm.close.collect { handleClose(vm.state.value.meal) } }
     val analysisAccess = !standalone && application.container.sessions.hasAnalysisAccess(application.container.owner)
     LaunchedEffect(vm, state.loading, analysisAccess) { vm.startPhotoAnalysisIfReady(analysisAccess) }
     if(catalogVersion!=null) {
@@ -75,18 +79,40 @@ import com.tamaqai.ui.theme.*
         return
     }
     BackHandler { if (state.busy) vm.cancelAnalysis() else vm.leave() }
-    Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0), bottomBar = {
-        if (state.meal != null) Surface(color = Color.Transparent, tonalElevation = 0.dp,
-            modifier = Modifier.glassBackdrop(material = WellnessGlassMaterial.Navigation)) {
-            Column(Modifier.fillMaxWidth().imePadding().padding(16.dp)) {
-                PrimaryButton(stringResource(R.string.save_meal), vm::confirm,
-                    enabled = !state.busy && !state.saving && state.snapshot != null && (state.error == null || state.error == "ui_error_009"))
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val keyboardVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    Scaffold(modifier = Modifier.imePadding(), containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (state.meal != null) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = WellnessSpace.page, vertical = WellnessSpace.small),
+                    contentAlignment = Alignment.Center) {
+                    Button(onClick = vm::confirm,
+                        enabled = !state.busy && !state.saving && state.snapshot != null &&
+                            (state.error == null || state.error == "ui_error_009"),
+                        modifier = Modifier.widthIn(min = 200.dp, max = 440.dp).heightIn(min = 52.dp)
+                            .testTag("editor-save-floating"),
+                        shape = CircleShape,
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
+                        colors = ButtonDefaults.buttonColors(disabledContainerColor = DisabledSurface,
+                            disabledContentColor = TextSecondary),
+                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)) {
+                        Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.save_meal), style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center)
+                    }
+                }
             }
-        }
-    }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = WellnessSpace.page),
+        }) { insets ->
+        val saveSpace = insets.calculateBottomPadding()
+        // With the IME open, keep the focused field inside the visible scroll viewport.
+        // Otherwise let the editor scroll under the pill, with room after the last action.
+        Column(Modifier.fillMaxSize().padding(bottom = if (keyboardVisible) saveSpace else 0.dp)
+            .verticalScroll(rememberScrollState()).padding(horizontal = WellnessSpace.page)
+            .padding(bottom = if (keyboardVisible) 0.dp else saveSpace),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = vm::leave, enabled = !state.busy) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back_draft)) }
                 Text(stringResource(R.string.review_title), style = MaterialTheme.typography.titleLarge)
             }
@@ -126,7 +152,7 @@ import com.tamaqai.ui.theme.*
                     isError = state.name.isBlank() || state.name.length > 120,
                     supportingText = if (state.name.isBlank() || state.name.length > 120) ({ Text(stringResource(R.string.name_error)) }) else null, colors = wellnessFieldColors())
                 state.snapshot?.let { CaloriesCard(it.calories, label = stringResource(R.string.calorie_total)); MacroCards(it.protein, it.fat, it.carbs) }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(dateLabel(java.time.Instant.ofEpochMilli(meal.timestamp).atZone(meal.zoneId?.let(java.time.ZoneId::of) ?: java.time.ZoneId.systemDefault()).toLocalDate()),
                         modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     WellnessTextField(state.time, vm::time, label = { Text(stringResource(R.string.time)) }, singleLine = true,
@@ -135,11 +161,7 @@ import com.tamaqai.ui.theme.*
                         supportingText = if (runCatching { java.time.LocalTime.parse(state.time) }.isFailure) ({ Text(stringResource(R.string.time_error)) }) else null, colors = wellnessFieldColors())
                 }
                 Text(stringResource(R.string.meal_type), style = MaterialTheme.typography.labelLarge)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MealType.entries.forEach { type -> FilterChip(state.mealType == type, { vm.type(type) },
-                        label = { Text(type.label()) }, enabled = !state.busy, colors=wellnessChipColors(),
-                        border=FilterChipDefaults.filterChipBorder(!state.busy,state.mealType==type,borderColor=ControlOutline,selectedBorderColor=AccentBrown)) }
-                }
+                MealTypePicker(state.mealType, vm::type, enabled = !state.busy)
                 state.error?.let { error ->
                     TamaqCard(Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.error_title), color = MaterialTheme.colorScheme.error)
@@ -190,7 +212,7 @@ import com.tamaqai.ui.theme.*
                             fieldLabel = stringResource(R.string.estimated_mass_label))
                         Text(stringResource(R.string.mass_correction_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                         NumericField(c.calories, { vm.component(index, c.copy(calories = it)) }, stringResource(R.string.calories_unit), !state.busy, max = 10000.0)
-                        if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (LocalDensity.current.fontScale > 1.15f) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             NumericField(c.protein, { vm.component(index, c.copy(protein = it)) }, stringResource(R.string.protein), !state.busy)
                             NumericField(c.fat, { vm.component(index, c.copy(fat = it)) }, stringResource(R.string.fat), !state.busy)
                             NumericField(c.carbs, { vm.component(index, c.copy(carbs = it)) }, stringResource(R.string.carbs), !state.busy)

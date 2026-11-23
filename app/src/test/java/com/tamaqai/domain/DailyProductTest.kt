@@ -28,7 +28,10 @@ class DailyProductTest {
     @Test fun templateCopiesAreIndependentAndRequireConfirmation() {
         val favorite = FavoriteMeal(nutrition = original.nutrition, details = original.details, type = original.mealType, source = original.source)
         val a = MealCopies.fromFavorite(favorite, day)
-        val b = MealCopies.fromFavorite(favorite, day)
+        val b = MealCopies.fromFavorite(favorite, day, MealType.Snack)
+        assertEquals(MealType.Lunch, a.mealType)
+        assertEquals(MealType.Snack, b.mealType)
+        assertEquals(MealType.Lunch, favorite.type)
         assertNotEquals(a.uid, b.uid)
         assertTrue(DiaryTotals.forDate(listOf(a, b), day).isEmpty())
         val edited = a.copy(details = a.details.copy(portion = 3.0))

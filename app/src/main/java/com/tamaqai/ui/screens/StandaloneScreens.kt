@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tamaqai.R
+import com.tamaqai.domain.model.MealType
 import com.tamaqai.data.AppContainer
 import com.tamaqai.data.standalone.StandaloneDemoController
 import com.tamaqai.ui.components.*
@@ -58,7 +59,7 @@ import java.time.LocalDate
     }
 }
 
-@Composable fun StandaloneExamplesScreen(demo:StandaloneDemoController,date:LocalDate,onBack:()->Unit,onOpen:(String)->Unit) {
+@Composable fun StandaloneExamplesScreen(demo:StandaloneDemoController,date:LocalDate,mealType:MealType,onBack:()->Unit,onOpen:(String)->Unit) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     var busy by remember {mutableStateOf(false)}
@@ -79,7 +80,7 @@ import java.time.LocalDate
                 PrimaryButton(stringResource(R.string.standalone_try),{
                     if(!busy) {busy=true;failed=false;scope.launch {
                         try {
-                            val uid=preparedUid ?: demo.createSample(sample.id,date).also {preparedUid=it}
+                            val uid=preparedUid ?: demo.createSample(sample.id,date,mealType).also {preparedUid=it}
                             withContext(Dispatchers.Main.immediate) {onOpen(uid)}
                         }
                         catch(c:CancellationException) {throw c}

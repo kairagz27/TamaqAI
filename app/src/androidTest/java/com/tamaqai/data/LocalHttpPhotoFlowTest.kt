@@ -52,6 +52,7 @@ class LocalHttpPhotoFlowTest {
                 val saved = fixture.repository.getAllMeals().first().single()
                 assertEquals(fixture.draft.uid, saved.uid)
                 assertEquals(200, saved.nutrition.calories)
+                assertEquals(MealType.Breakfast, saved.mealType)
                 assertEquals(if (isDemo) NutritionSource.Demo else NutritionSource.AiEstimate, saved.source)
                 assertNull(saved.details.photoName)
                 assertNull(fixture.photos.availableFile(fixture.photoName))
@@ -63,6 +64,7 @@ class LocalHttpPhotoFlowTest {
                 assertEquals(saved.uid, persisted.uid)
                 assertEquals(MealStatus.Confirmed, persisted.status)
                 assertEquals(saved.source, persisted.source)
+                assertEquals(MealType.Breakfast, persisted.mealType)
             } finally { fixture.dispose() }
         }
     }
@@ -144,7 +146,7 @@ class LocalHttpPhotoFlowTest {
             val uid = UUID.randomUUID().toString()
             photoName = photos.save(uid, jpeg)
             draft = Meal(uid = uid, nutrition = Nutrition("Synthetic upload", 0, 0, 0, 0),
-                status = MealStatus.PendingUpload,
+                status = MealStatus.PendingUpload, mealType = MealType.Breakfast,
                 details = MealDetails(emptyList(), photoName = photoName, analysisId = UUID.randomUUID().toString()))
             sessions = SecureSessions(context, server.origin)
             sessions.change { put("guest", "loopback-only-synthetic-token") }
