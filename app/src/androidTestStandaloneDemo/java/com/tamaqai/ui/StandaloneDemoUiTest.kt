@@ -255,8 +255,11 @@ class StandaloneDemoUiTest {
         shot("catalog-local")
         find(hasTestTag("catalog_quantity") and hasSetTextAction()).performTextReplacement("50")
         hideKeyboard(); clickTag("catalog_confirm")
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.catalog_calculated_title)).fetchSemanticsNodes().isNotEmpty() }
-        clickTag("catalog_confirm")
+        // The result is inserted above the action; LazyColumn may keep that action anchored off the result.
+        val resultTitle = hasText(text(R.string.catalog_calculated_title))
+        compose.onNodeWithTag("catalog_screen").performScrollToNode(resultTitle)
+        compose.onNode(resultTitle).assertIsDisplayed()
+        click(R.string.catalog_use_values)
         compose.waitUntil(10_000) { meals().any { it.status != MealStatus.Confirmed && it.details.catalogSnapshot != null } }
         val catalogUid = meals().single { it.status != MealStatus.Confirmed && it.details.catalogSnapshot != null }.uid
         click(R.string.save_meal); awaitHome(); awaitRevealed(catalogUid)

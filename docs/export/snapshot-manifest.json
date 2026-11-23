@@ -250,7 +250,7 @@
     },
     {
       "path": "app/src/androidTestStandaloneDemo/java/com/tamaqai/ui/StandaloneDemoUiTest.kt",
-      "sha256": "01fc2df052ab6d3b98bafa1c48fe61d0309f362d7f5a3e90084cb8789ce90a50",
+      "sha256": "d77300a4f7a17c434ba85734a71baa0fc1af6ee159c4388bd9627b981fd9a24f",
       "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
@@ -2280,7 +2280,7 @@
     },
     {
       "path": "docs/screenshots/studio/README.md",
-      "sha256": "baf78215be2a94106d7dc3078711b9a4e2e8dc042a404e01218ff38e816df705",
+      "sha256": "c98e9495807adbcb8d853294040d27f904405b3934a96ed76858fce1d7608331",
       "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
