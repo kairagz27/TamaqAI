@@ -1,77 +1,71 @@
 # TamaqAI
 
-**Дневник питания для Android.** Сфотографируйте тарелку, уточните состав и порцию, а вечером посмотрите, что получилось за день. Тем же приложением можно спланировать меню на неделю и собрать список покупок.
+**Android food diary that turns a meal photo into an editable nutrition entry.** Instead of starting with a blank form, users can review estimated ingredients, correct the amounts and see how the meal affects their daily totals. They can also plan meals and turn recipes into a shopping list.
 
-[Смотреть демо за 33 секунды](docs/media/tamaqai-studio.mp4) · [Попробовать на Android](#попробовать-на-android) · [Архитектура](docs/ARCHITECTURE.md) · [English](README.en.md)
+Kotlin · Jetpack Compose · Room · CameraX · FastAPI · PostgreSQL
 
-<img src="docs/screenshots/studio/dashboard-wide.png" width="100%" alt="Широкий экран TamaqAI: боковая навигация и дневная сводка в нескольких колонках"/>
-
-На широком экране меню остаётся слева и дневная сводка занимает несколько колонок. На телефоне удобнее просматривать дневник и разбирать каждое блюдо в отдельности.
+[Watch the 33-second demo](docs/media/tamaqai-studio.mp4) · [Try the offline Android demo](#try-the-offline-android-demo) · [Architecture](docs/ARCHITECTURE.md) · [Русский](README.ru.md)
 
 <table>
 <tr>
-<td><img src="docs/screenshots/studio/home-dark.png" width="210" alt="Тёмная тема: сводка калорий и БЖУ за день"/><br/><b>Сегодня</b></td>
-<td><img src="docs/screenshots/studio/editor-dark.png" width="210" alt="Редактор с ингредиентами и выбором съеденной доли"/><br/><b>Разбор блюда</b></td>
-<td><img src="docs/screenshots/studio/progress-dark.png" width="210" alt="Прогресс с графиком измерений веса"/><br/><b>Динамика веса</b></td>
+<td><img src="docs/screenshots/studio/home-dark.png" width="210" alt="Daily energy and macronutrient summary in dark mode"/><br/><b>Today</b></td>
+<td><img src="docs/screenshots/studio/editor-dark.png" width="210" alt="Meal editor with ingredients and portion controls"/><br/><b>Review a meal</b></td>
+<td><img src="docs/screenshots/studio/progress-dark.png" width="210" alt="Weight progress chart"/><br/><b>Weight trend</b></td>
 </tr>
 </table>
 
-Кадры из работающего приложения с демонстрационными данными. [Все экраны и условия съёмки](docs/screenshots/studio/README.md).
+Real Android screens with sample data. The app supports English, Kazakh and Russian; this recording and gallery use Russian.
 
-## От тарелки до списка покупок
+## My contribution
 
-- **Дневник.** Серверная версия оценивает блюдо по фотографии. Модель может ошибиться в составе или массе. Чёткий результат для нового блюда сохраняется сразу, спорный остаётся черновиком. В редакторе можно оставить всю курицу, уменьшить только рис и отдельно выбрать долю съеденной порции. Приложение пересчитает итог на устройстве. [Как работает сохранение](docs/PHOTO_QUICK_SAVE.md).
-- **Приёмы пищи.** Выберите «Завтрак», «Обед», «Ужин» или «Перекус» при добавлении еды. На главной раскроется раздел с сохранённым блюдом. Каждый раздел можно свернуть. В редакторе можно перенести запись из завтрака в обед, сохранив её порцию и вклад в итог дня.
-- **Продукты.** По штрихкоду или поиску можно найти упакованный продукт и указать количество. В дневнике сохраняется состав на момент подтверждения. Во встроенном каталоге 39 записей Open Food Facts с отметкой Казахстана. При неполных БЖУ приложение помечает итог как неполный. [Источники каталога](docs/DATA_SOURCES.md).
-- **Планирование.** Выберите от одного до семи дней, расставьте рецепты по приёмам пищи и измените число порций. Список покупок объединит совместимые количества и покажет, для каких блюд нужен продукт. Если план изменится, при обновлении списка сохранятся заметки и ручные позиции. Сырые и приготовленные продукты учитываются отдельно. В дневник блюдо из плана попадает после подтверждения съеденной порции. [Планы и покупки](docs/MEAL_PLANS_SHOPPING.md).
-- **История и прогресс.** Календарь помогает найти запись и вернуться к её составу. В прогрессе видны измерения веса и динамика питания. Доступны русский, казахский и английский языки, светлая и тёмная темы.
+I'm **[Agzam Kairbek](https://github.com/kairagz27)**, the developer and maintainer of TamaqAI. My focus was making food logging quick without taking away the user's ability to correct an estimate.
+
+- **Photo-to-diary flow:** Built the Android flow from camera capture to a Room-backed draft and portion editor. A valid estimate for a new meal is saved automatically; ambiguous results stay in drafts and out of the daily total. Portion edits recalculate on-device without another model call. [Save and retry design](docs/PHOTO_QUICK_SAVE.md)
+- **Offline diary and planning:** Built a standalone demo, local meal plans and a shopping list that combines compatible quantities without losing notes or manually added items. [Kotlin shopping-list logic](app/src/main/java/com/tamaqai/domain/usecase/ShoppingListCalculator.kt)
+- **Backend and verification:** Implemented the FastAPI/PostgreSQL analysis flow with budget reservations and idempotent retries. The AI provider is called by the server, not the app. Added checks for offline persistence, duplicate confirmation and Android UI journeys. [Backend design decision](docs/adr/0004-idempotency-reservations.md) · [Verification workflow](.github/workflows/verify.yml)
 
 <details>
-<summary>Приёмы пищи, история и другие экраны</summary>
+<summary>More phone screens and the wide Android layout</summary>
 
 <table>
 <tr>
-<td><img src="docs/screenshots/studio/daily-groups-dark.png" width="210" alt="Четыре сворачиваемых раздела дневника на главной"/><br/>Приёмы пищи</td>
-<td><img src="docs/screenshots/studio/breakfast-open-dark.png" width="210" alt="Развёрнутый завтрак с сохранённым блюдом"/><br/>Завтрак</td>
-<td><img src="docs/screenshots/studio/history-dark.png" width="210" alt="История питания с выделенной датой у края календаря"/><br/>История</td>
+<td><img src="docs/screenshots/studio/daily-groups-dark.png" width="210" alt="Four collapsible meal sections on Today"/><br/>Meals of the day</td>
+<td><img src="docs/screenshots/studio/breakfast-open-dark.png" width="210" alt="Expanded Breakfast section with a saved dish"/><br/>Breakfast</td>
+<td><img src="docs/screenshots/studio/history-dark.png" width="210" alt="Food history with a selected date at the edge of the calendar"/><br/>History</td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/studio/profile-dark.png" width="210" alt="Профиль с демонстрационными данными"/><br/>Профиль</td>
-<td><img src="docs/screenshots/studio/drawer-dark.png" width="210" alt="Боковая навигация приложения"/><br/>Меню</td>
-<td><img src="docs/screenshots/studio/home-light.png" width="210" alt="Дневная сводка в светлой теме"/><br/>Светлая тема</td>
+<td><img src="docs/screenshots/studio/profile-dark.png" width="210" alt="Synthetic demonstration profile"/><br/>Profile</td>
+<td><img src="docs/screenshots/studio/drawer-dark.png" width="210" alt="Application navigation drawer"/><br/>Navigation</td>
+<td><img src="docs/screenshots/studio/home-light.png" width="210" alt="Daily overview in the light appearance"/><br/>Light theme</td>
 </tr>
 </table>
+
+<img src="docs/screenshots/studio/dashboard-wide.png" width="100%" alt="TamaqAI on a wide screen, with a persistent navigation rail and a multi-column daily overview"/>
 
 </details>
 
-## Попробовать на Android
+## Try the offline Android demo
 
-**Автономное демо** устанавливается отдельным приложением `com.tamaqai.standalone` на Android 8.0 или новее. Оно работает без аккаунта, ключей и интернета. Откройте встроенное фото салата, измените ингредиент, выберите половину порции и подтвердите. Проверьте запись в истории после перезапуска. Для собственной еды доступны ручной ввод и каталог. Ответ для салата подготовлен заранее, для анализа произвольной фотографии требуется серверная версия.
+Runs on **Android 8.0+** without an account, API key, backend or internet connection. Try the included salad: edit one ingredient, log half a portion, then close and reopen the app to find the meal in History.
 
-**Готовый APK из CI.** Войдите в GitHub, откройте успешный запуск нужного коммита и скачайте архив `standalone-demo-apk-and-checks` из раздела *Artifacts*. Внутри находится `app-standaloneDemo.apk`. Срок хранения архива — 14 дней. [Запуски Verify для main](https://github.com/kairagz27/TamaqAI-Portfolio/actions/workflows/verify.yml?query=branch%3Amain).
+**What the demo proves:** The editor, portion calculations and local storage work with a prepared photo result. Analyzing a new photo requires the server-connected build. Photo estimates are not exact measurements.
 
-**Сборка из исходников.** Нужны JDK 21 и Android SDK 36. Команды выполняются из корня репозитория.
+- **Download a CI build:** Sign in to GitHub, open a successful [Verify run on main](https://github.com/kairagz27/TamaqAI/actions/workflows/verify.yml?query=branch%3Amain), and download `standalone-demo-apk-and-checks` under *Artifacts*. Extract `app-standaloneDemo.apk`. Artifacts expire after 14 days; build from source if no recent artifact is available.
+- **Build it yourself:** Use JDK 21 and Android SDK 36. Run these commands from the repository root (on Windows, use `gradlew.bat`):
 
 ```sh
 ./gradlew :app:assembleStandaloneDemo
 adb install -r app/build/outputs/apk/standaloneDemo/app-standaloneDemo.apk
 ```
 
-В PowerShell используйте `.\gradlew.bat`. Для обновления установленной копии с сохранением записей нужна та же подпись APK. Автономная сборка обходится без Docker и настройки backend. [Подробности автономного режима](docs/STANDALONE_DEMO.md).
+## Explore the code
 
-**Исторический серверный релиз v1.3.1-portfolio.1** предназначен для проверки HTTP-сценария. **Перед скачиванием APK** потребуется локальный backend в Docker на порту **8100** и команда `adb reverse tcp:8100 tcp:8100`. Этот APK использует **fake AI**. [Запуск backend](docs/DEVELOPMENT.md) · [Релиз, видео и контрольные суммы](https://github.com/kairagz27/TamaqAI-Portfolio/releases/tag/v1.3.1-portfolio.1).
-
-## Как устроен продукт
-
-| Часть | Реализация |
+| Area | What to look for |
 | --- | --- |
-| Android | Kotlin, Jetpack Compose и Material 3. ViewModel, Coroutines и Flow связывают интерфейс с данными. CameraX и ZXing отвечают за камеру и штрихкоды. |
-| Локальные данные | Room хранит дневник, план и покупки отдельно для каждого владельца. У блюд сохраняется снимок состава. Миграции обновляют существующую базу. |
-| Backend | Модульный монолит FastAPI с PostgreSQL. Модули Auth, Users, Analysis и Usage отвечают за аккаунты, доступ, анализ и учёт расходов. Только сервер обращается к провайдеру AI. |
-| Качество | GitHub Actions собирает варианты Android, запускает JVM-тесты, lint, тесты на эмуляторе и тесты backend с PostgreSQL. |
+| Android | Compose/Material 3 UI, ViewModels and Flow, CameraX, Room migrations and owner-scoped storage |
+| Backend | FastAPI, PostgreSQL migrations, analysis requests and usage accounting |
+| Verification | JVM tests, Android lint and emulator checks; backend tests against PostgreSQL |
 
-Код приложения находится в `app/`, схемы Room в `app/schemas/`, сервер и его миграции в `backend/`, воспроизводимые проверки в `tools/`. Устройство проекта удобно проследить на двух задачах. На телефоне по рецептам пересчитывается корзина с сохранением неизвестных количеств. На сервере для запроса резервируется бюджет, а повтор с тем же ключом получает результат без второго списания. [Расчёт покупок на Kotlin](app/src/main/java/com/tamaqai/domain/usecase/ShoppingListCalculator.kt) · [Решение по расходам и повторам](docs/adr/0004-idempotency-reservations.md) · [Запуск и тесты](docs/DEVELOPMENT.md).
+[Architecture](docs/ARCHITECTURE.md) · [Screenshots and emulator test evidence](docs/screenshots/studio/README.md) · [Development and tests](docs/DEVELOPMENT.md) · [Known limitations](docs/ROADMAP.md)
 
-**Статус.** Для демонстрации можно пользоваться локальным приложением. Дневник, планы и покупки остаются на устройстве даже при наличии серверного профиля. Для внешнего пилота предстоит проверить HTTPS-размещение, реальную доставку email и восстановление PostgreSQL из резервной копии. Известная нестабильность отдельных Espresso/Compose-сценариев описана с условиями воспроизведения. [Ограничения и ближайшие задачи](docs/ROADMAP.md).
-
-Публичная история начинается с подготовленного снимка проекта. Исходный код распространяется по MIT. Для шрифтов, фотографии и каталога действуют отдельные лицензии. [Авторство](AUTHORS.md) · [Происхождение снимка](docs/export/README.md) · [MIT](LICENSE) · [Сторонние материалы](THIRD_PARTY_NOTICES.md).
+This is a portfolio build, not a hosted service. Diaries, plans and shopping lists stay on the device; there is no cloud diary sync. The public history begins with a reviewed source snapshot. [Authorship](AUTHORS.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

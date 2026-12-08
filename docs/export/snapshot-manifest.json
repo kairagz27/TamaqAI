@@ -70,17 +70,17 @@
     },
     {
       "path": "README.en.md",
-      "sha256": "52118f5610bfbdb0749a0fd4dc8e83acb4eb85ef41da9624f1f0fe9eac754e14",
+      "sha256": "b368639d47c953250e3fc1221d006a476816357c7cef1f67fb381a98101574ab",
       "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "README.md",
-      "sha256": "c97700cfc8747573e0eaf36e59d816bba933407cb49496f8718f71e123822a83",
+      "sha256": "24c6761d1a685c687229b8fb1f347911f51c393ccae04023bade570971bc7b95",
       "origin": "reviewed daily meal sections, floating save action and history calendar"
     },
     {
       "path": "README.ru.md",
-      "sha256": "a863ad35047fb8fbf3bdaa6d2d4a62849d1881b6febe85fd99f02f83c1a12f21",
+      "sha256": "c546c2ac56727ae088342ddae9d1a37b99c90443d5f1de48a7d23475b51040ec",
       "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
@@ -2385,7 +2385,7 @@
     },
     {
       "path": "tools/check_readme.py",
-      "sha256": "5f1a229a58a8d3ac6be730e6c07a3203f75c790df3c136b306debd453aae87df",
+      "sha256": "d32b0cbbcd7735ed36e48ecf7b68c483909ece3e0912dc810e0b2f54a5c18f6e",
       "origin": "reviewed adaptive dashboard and product presentation"
     },
     {
