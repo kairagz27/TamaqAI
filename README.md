@@ -4,7 +4,7 @@
 
 Kotlin · Jetpack Compose · Room · CameraX · FastAPI · PostgreSQL
 
-[Watch the 33-second demo](docs/media/tamaqai-studio.mp4) · [Try the offline Android demo](#try-the-offline-android-demo) · [Architecture](docs/ARCHITECTURE.md) · [Русский](README.ru.md)
+[Watch the 33-second demo](docs/media/tamaqai-studio.mp4) · [Try the offline Android demo](#try-the-offline-android-demo) · [Architecture](#architecture) · [Русский](README.ru.md)
 
 <table>
 <tr>
@@ -58,14 +58,37 @@ Runs on **Android 8.0+** without an account, API key, backend or internet connec
 adb install -r app/build/outputs/apk/standaloneDemo/app-standaloneDemo.apk
 ```
 
-## Explore the code
+## Architecture
 
-| Area | What to look for |
+```mermaid
+flowchart LR
+    subgraph android["Android app"]
+        UI["Compose UI + CameraX"] --> VM["ViewModels + StateFlow"]
+        VM --> Repo["Use cases + repositories"]
+        Repo --> Room["Room: diary, plans, shopping"]
+        Repo --> Sample["Offline demo: bundled photo result"]
+    end
+    Repo -->|Photo estimation in connected builds only| API["FastAPI: auth, analysis, usage"]
+    API --> PG["PostgreSQL: accounts, analysis, usage"]
+    API --> AI["AI vision provider"]
+```
+
+The diary, meal plans and shopping lists stay on the device; there is no cloud diary sync. The offline build swaps server-dependent adapters for local ones. In connected builds, FastAPI calls the model and returns an estimate; Android still owns the draft, editing and final diary entry.
+
+**Three places to start reading the code:**
+
+| What to review | Where to look |
 | --- | --- |
-| Android | Compose/Material 3 UI, ViewModels and Flow, CameraX, Room migrations and owner-scoped storage |
-| Backend | FastAPI, PostgreSQL migrations, analysis requests and usage accounting |
-| Verification | JVM tests, Android lint and emulator checks; backend tests against PostgreSQL |
+| How a photo becomes an editable meal, and why retrying a failed save does not re-run AI | [MealEditorViewModel](app/src/main/java/com/tamaqai/ui/screens/MealEditorViewModel.kt) · [Photo flow and recovery](docs/PHOTO_QUICK_SAVE.md) |
+| How the offline and connected builds share the same app logic and keep data local | [AppContainer](app/src/main/java/com/tamaqai/data/AppContainer.kt) · [Room database and migrations](app/src/main/java/com/tamaqai/data/local/AppDatabase.kt) |
+| How retries avoid duplicate analysis charges | [FastAPI analysis endpoint](backend/tamaq/analysis/router.py) · [Idempotency design decision](docs/adr/0004-idempotency-reservations.md) |
 
-[Architecture](docs/ARCHITECTURE.md) · [Screenshots and emulator test evidence](docs/screenshots/studio/README.md) · [Development and tests](docs/DEVELOPMENT.md) · [Known limitations](docs/ROADMAP.md)
+[Full architecture and trade-offs](docs/ARCHITECTURE.md) · [Development setup](docs/DEVELOPMENT.md)
 
-This is a portfolio build, not a hosted service. Diaries, plans and shopping lists stay on the device; there is no cloud diary sync. The public history begins with a reviewed source snapshot. [Authorship](AUTHORS.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## Verification and limits
+
+[November 23 test report](docs/screenshots/studio/README.md): 145 Android JVM tests and 28 standalone emulator checks passed in the documented run. The offline suite checks that a double confirmation creates one entry and that edits survive restarting the app. [Persistence tests](app/src/androidTestStandaloneDemo/java/com/tamaqai/data/StandaloneDemoPersistenceTest.kt) · [CI workflow](.github/workflows/verify.yml)
+
+This is a portfolio build, not a hosted service. The demo verifies the app workflow, not the accuracy of nutrition estimates. [Known limitations and next steps](docs/ROADMAP.md)
+
+The public history begins with a reviewed source snapshot. [Authorship](AUTHORS.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
